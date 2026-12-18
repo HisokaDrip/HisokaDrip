@@ -68,10 +68,10 @@
 
 <h3 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/h-numbers.svg"><source media="(prefers-color-scheme: light)" srcset="assets/light/h-numbers.svg"><img src="assets/dark/h-numbers.svg" width="100%" alt="Numbers: This year on github"></picture></h3>
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/numbers.svg"><source media="(prefers-color-scheme: light)" srcset="assets/light/numbers.svg"><img src="assets/dark/numbers.svg" width="100%" alt="607 contributions in the last year. Longest streak: 32 days. Current streak: 11 days. 56 public repositories. 5 apps. Languages: Python 42%, C# 24%, Go 10%, TypeScript 7%, JavaScript 6%, other 11%."></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/numbers.svg"><source media="(prefers-color-scheme: light)" srcset="assets/light/numbers.svg"><img src="assets/dark/numbers.svg" width="100%" alt="609 contributions in the last year. Longest streak: 32 days. Current streak: 11 days. 56 public repositories. 5 apps. Languages: Python 42%, C# 24%, Go 10%, TypeScript 7%, JavaScript 6%, HTML 4%, other 7%."></picture></p>
 
 <h3 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/h-activity.svg"><source media="(prefers-color-scheme: light)" srcset="assets/light/h-activity.svg"><img src="assets/dark/h-activity.svg" width="100%" alt="Activity: A year of commits"></picture></h3>
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/activity.svg"><source media="(prefers-color-scheme: light)" srcset="assets/light/activity.svg"><img src="assets/dark/activity.svg" width="100%" alt="Contribution calendar for the last year: 607 contributions. Busiest day: 54 contributions on 2026-11-03."></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/activity.svg"><source media="(prefers-color-scheme: light)" srcset="assets/light/activity.svg"><img src="assets/dark/activity.svg" width="100%" alt="Contribution calendar for the last year: 609 contributions. Busiest day: 54 contributions on 2026-11-03."></picture></p>
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/footer.svg"><source media="(prefers-color-scheme: light)" srcset="assets/light/footer.svg"><img src="assets/dark/footer.svg" width="100%" alt="A Japanese proverb: 七転び八起き, fall seven times, stand up eight."></picture></p>
