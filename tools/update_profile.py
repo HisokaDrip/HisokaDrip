@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Rebuild the whole profile page: theme pictures (tools/theme.py), app and
-project cards, numbers, and README, from the GitHub API.
+"""Rebuild the whole profile page from GitHub data: app and project cards,
+numbers, the contribution calendar and README.md, in a night (dark mode) and
+a day (light mode) version. The pictures that don't need data come from
+tools/theme.py.
 
-Daily / from-scratch projects are public, non-fork Python repos created on or
-after 2026-10-23, excluding the profile repo and a small denylist. The newest
-MAIN_LIMIT of those go in the projects grid; the rest go under "More",
-Other Cases, followed by a fixed list of featured older repos.
+Runs every day in .github/workflows/profile.yml.
 """
 from __future__ import annotations
 
+import datetime as dt
 import json
 import os
 import ssl
@@ -16,61 +16,43 @@ import subprocess
 import sys
 import time
 import urllib.error
-import urllib.parse
 import urllib.request
 from collections import defaultdict
-from datetime import datetime, timezone
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import theme  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets"
 README = ROOT / "README.md"
 OWNER = "HisokaDrip"
-DAILY_START = datetime(2026, 10, 23, tzinfo=timezone.utc)
-MAIN_LIMIT = 12
-NOT_DAILY = {
-    "HisokaDrip",
-    "leetcode-solutions",
-}
-FEATURED_OTHER = [
-    "side-projects",
-    "leetcode-solutions",
-]
-FEATURED_META = {
-    "side-projects": {
-        "desc": ["small one-folder projects (go, rust)"],
-        "lang": "Go / Rust",
-    },
-    "leetcode-solutions": {
-        "desc": ["my accepted leetcode solutions in python"],
-        "lang": "Python",
-    },
-    "TourismAi": {"desc": ["python project"], "lang": "Python"},
-    "The-Bridge": {"desc": ["python project"], "lang": "Python"},
-    "Ai-Scavenger-Hunt": {"desc": ["python project"], "lang": "Python"},
-    "ML-Mini-Project": {"desc": ["notebook project"], "lang": "Jupyter"},
-    "Algorithm-Lab": {"desc": ["python project"], "lang": "Python"},
-}
+SITE = f"https://github.com/{OWNER}"
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from theme import (  # noqa: E402
-    BG, PANEL, PANEL2, LINE, WASHI, DIM, MUTED, SHU, SAKURA, GOLD, SANS, SERIF, MONO,
-    LANG_COLORS, xml, text_w, svg, write as _write_asset, heading as _heading, hanko,
-    seigaiha, build_static,
-)
-
-# The apps people can download and use, shown first.
+# Apps people can download and use. The first one gets the wide card.
 APPS = [
-    ("SpaceGoat", "Windows app", "Go", "See what is filling your disk, then clean it: storage map, junk, duplicates."),
-    ("SpaceGoat-Mobile", "Android app", "Kotlin", "The same for your phone: storage map, junk, copies and app sizes."),
-    ("Gobble", "Windows app", "Go", "Extract big .zip and .rar files without needing double the space."),
-    ("RigTune", "Windows app", "C#", "A PC optimizer that shows every change first and can undo it."),
-    ("OptiToggle", "Windows app", "C#", "Windows 11 performance tweaks with one-click rollback."),
+    ("SpaceGoat", "Windows app", "Go",
+     "See what is filling your disk, then clean it up: a storage map, a junk cleaner, a duplicate finder and a biggest-files list. One small .exe."),
+    ("SpaceGoat-Mobile", "Android app", "Kotlin",
+     "The same for your phone: a storage map, junk, copies, and how much space each app uses."),
+    ("Gobble", "Windows app", "Go",
+     "Extract big .zip and .rar files without needing double the space: it frees the archive as it goes."),
+    ("RigTune", "Windows app", "C#",
+     "A PC optimizer that shows every change before it happens, and can undo what it changed."),
+    ("OptiToggle", "Windows app", "C#",
+     "Windows 11 performance tweaks that adapt to your hardware, with one-click rollback."),
 ]
 
-# ---------------------------------------------------------------------------
-# GitHub API
-# ---------------------------------------------------------------------------
+# Projects shown as cards, in this order. Everything else goes in the list below them.
+FEATURED = ["tiny-sql-engine", "ndgrad", "raft-kv-simulator", "git-from-scratch", "taintline", "cdcl-sat-solver"]
+
+# Never listed on the page.
+HIDDEN = {OWNER, "Trial", "Torrent-Client", "Wd-Push", "Html-Portfolio", "NeonPulseSite", "Smart-Attendance-System",
+          "MazyVazy-Self-Contained-Password-Vault-", "Desktop-Cleaner-Shredder-Automated-", "StockWatchlist",
+          "TourismAi", "The-Bridge", "Ai-Scavenger-Hunt", "ML-Mini-Project", "Algorithm-Lab", "promptpaycheck-media"}
+
+
+# ---------------------------------------------------------------- GitHub API
 
 def _token() -> str | None:
     for key in ("GITHUB_TOKEN", "GH_TOKEN"):
@@ -82,405 +64,338 @@ def _token() -> str | None:
         return None
 
 
-def _api(path: str, token: str, retries: int = 3) -> object:
-    url = path if path.startswith("http") else f"https://api.github.com{path}"
-    last_err = None
+def _request(url: str, token: str, body: dict | None = None, retries: int = 3):
+    data = json.dumps(body).encode() if body is not None else None
+    last = None
     for attempt in range(retries):
         req = urllib.request.Request(
             url,
+            data=data,
             headers={
                 "Accept": "application/vnd.github+json",
-                "User-Agent": "HisokaDrip-profile-updater",
+                "User-Agent": "HisokaDrip-profile",
                 "X-GitHub-Api-Version": "2022-11-28",
                 "Authorization": f"Bearer {token}",
+                **({"Content-Type": "application/json"} if data else {}),
             },
         )
         try:
-            with urllib.request.urlopen(req, timeout=30, context=ssl.create_default_context()) as resp:
-                body = resp.read()
-                link = resp.headers.get("Link", "")
-                data = json.loads(body.decode("utf-8"))
-                return data, link
+            with urllib.request.urlopen(req, timeout=30, context=ssl.create_default_context()) as r:
+                return json.loads(r.read().decode()), r.headers.get("Link", "")
         except urllib.error.HTTPError as e:
-            last_err = e
-            if e.code in (502, 503, 429) and attempt + 1 < retries:
+            last = e
+            if e.code in (429, 502, 503) and attempt + 1 < retries:
                 time.sleep(2 * (attempt + 1))
                 continue
             raise
         except (urllib.error.URLError, TimeoutError) as e:
-            last_err = e
+            last = e
             if attempt + 1 < retries:
                 time.sleep(2 * (attempt + 1))
                 continue
             raise
-    raise last_err
+    raise last
 
 
-def _pages(path: str, token: str) -> list:
-    items = []
-    url = path
+def api(path: str, token: str):
+    return _request(path if path.startswith("http") else f"https://api.github.com{path}", token)
+
+
+def pages(path: str, token: str) -> list:
+    out, url = [], path
     while url:
-        data, link = _api(url, token)
-        if not isinstance(data, list):
-            raise RuntimeError(f"expected a list from {url}, got {type(data)}")
-        items.extend(data)
-        nxt = None
+        data, link = api(url, token)
+        out.extend(data)
+        url = None
         for part in link.split(","):
             if 'rel="next"' in part:
-                nxt = part.split(";")[0].strip().strip("<>")
-        url = nxt
-    return items
+                url = part.split(";")[0].strip().strip("<>")
+    return out
 
 
-def fetch_public_repos(token: str) -> list[dict]:
-    raw = _pages(f"/users/{OWNER}/repos?per_page=100&type=public&sort=created&direction=desc", token)
-    repos = []
-    for r in raw:
-        if r.get("private") or r.get("fork"):
-            continue
-        created = datetime.fromisoformat(r["created_at"].replace("Z", "+00:00"))
-        lang = r.get("language")
-        repos.append(
-            {
-                "name": r["name"],
-                "description": (r.get("description") or "").strip(),
-                "language": lang,
-                "created": created,
-            }
-        )
-    return repos
+def public_repos(token: str) -> list[dict]:
+    raw = pages(f"/users/{OWNER}/repos?per_page=100&type=owner&sort=created&direction=desc", token)
+    return [
+        {
+            "name": r["name"],
+            "description": (r.get("description") or "").strip(),
+            "language": r.get("language"),
+            "created": dt.datetime.fromisoformat(r["created_at"].replace("Z", "+00:00")),
+            "pushed": r.get("pushed_at") or "",
+        }
+        for r in raw
+        if not r.get("private") and not r.get("fork")
+    ]
 
 
-def fetch_languages(names: list[str], token: str) -> dict[str, int]:
+def languages(names: list[str], token: str) -> dict[str, int]:
     totals: dict[str, int] = defaultdict(int)
-    failures = 0
-    for name in names:
+    for n in names:
         try:
-            data, _ = _api(f"/repos/{OWNER}/{name}/languages", token)
-            if not isinstance(data, dict):
-                raise RuntimeError(f"bad languages payload for {name}")
-            for lang, bytes_ in data.items():
-                totals[lang] += int(bytes_)
+            data, _ = api(f"/repos/{OWNER}/{n}/languages", token)
+            for lang, size in data.items():
+                totals[lang] += int(size)
         except Exception as e:
-            failures += 1
-            print(f"warn: languages for {name}: {e}", file=sys.stderr)
-            if failures > max(3, len(names) // 3):
-                raise RuntimeError("too many language API failures; aborting") from e
+            print(f"warn: languages for {n}: {e}", file=sys.stderr)
     return dict(totals)
 
 
-# ---------------------------------------------------------------------------
-# Classification and copy
-# ---------------------------------------------------------------------------
-
-def is_daily(repo: dict) -> bool:
-    if repo["name"] in NOT_DAILY:
-        return False
-    if repo["created"] < DAILY_START:
-        return False
-    if not repo["description"]:
-        return False
-    # Daily repos are from-scratch Python projects.
-    if repo["language"] and repo["language"] != "Python":
-        return False
-    return True
+def latest_version(name: str, token: str) -> str | None:
+    try:
+        data, _ = api(f"/repos/{OWNER}/{name}/releases/latest", token)
+        return data.get("tag_name")
+    except Exception:
+        return None
 
 
-def wrap_desc(text: str, width: int = 52, max_lines: int = 2) -> list[str]:
-    text = " ".join(text.split())
-    if text.endswith(".") and not text.endswith("..."):
-        text = text[:-1]
-    for art in ("A ", "An "):
-        if text.startswith(art):
-            text = text[len(art):]
-            text = text[0].upper() + text[1:]
-    words = text.split()
-    lines: list[str] = []
-    cur = ""
-    for w in words:
-        trial = w if not cur else f"{cur} {w}"
-        if len(trial) <= width:
-            cur = trial
+def calendar_from_page() -> tuple[int, list[tuple[str, int]]]:
+    """Backup: read the public contribution graph that GitHub shows on the profile."""
+    import re
+
+    req = urllib.request.Request(f"https://github.com/users/{OWNER}/contributions", headers={"User-Agent": "HisokaDrip-profile"})
+    with urllib.request.urlopen(req, timeout=30, context=ssl.create_default_context()) as r:
+        page = r.read().decode()
+    ids = dict(re.findall(r'data-date="(\d{4}-\d{2}-\d{2})"[^>]*id="([^"]+)"', page))
+    ids.update({d: i for i, d in re.findall(r'id="([^"]+)"[^>]*data-date="(\d{4}-\d{2}-\d{2})"', page)})
+    tips = {}
+    for for_id, text in re.findall(r'<tool-tip[^>]*for="([^"]+)"[^>]*>([^<]*)</tool-tip>', page):
+        m = re.match(r"\s*(\d+) contribution", text)
+        tips[for_id] = int(m.group(1)) if m else 0
+    days = sorted((d, tips.get(i, 0)) for d, i in ids.items())
+    m = re.search(r"([\d,]+)\s+contributions?\s+in the last year", page)
+    total = int(m.group(1).replace(",", "")) if m else sum(c for _, c in days)
+    return total, days
+
+
+def calendar(token: str) -> tuple[int, list[tuple[str, int]]]:
+    try:
+        return calendar_graphql(token)
+    except Exception as e:
+        print(f"warn: GraphQL calendar failed ({e}); reading the public graph instead", file=sys.stderr)
+        return calendar_from_page()
+
+
+def calendar_graphql(token: str) -> tuple[int, list[tuple[str, int]]]:
+    q = (
+        "query($login:String!){user(login:$login){contributionsCollection{contributionCalendar{"
+        "totalContributions weeks{contributionDays{date contributionCount}}}}}}"
+    )
+    data, _ = _request("https://api.github.com/graphql", token, {"query": q, "variables": {"login": OWNER}})
+    if "errors" in data:
+        raise RuntimeError(f"GraphQL error: {data['errors']}")
+    cal = data["data"]["user"]["contributionsCollection"]["contributionCalendar"]
+    days = [(d["date"], d["contributionCount"]) for w in cal["weeks"] for d in w["contributionDays"]]
+    return cal["totalContributions"], days
+
+
+# ---------------------------------------------------------------- helpers
+
+def streaks(days: list[tuple[str, int]]) -> tuple[int, int]:
+    """(longest, current). Today not having commits yet doesn't break the current streak."""
+    longest = run = 0
+    for _, c in days:
+        run = run + 1 if c > 0 else 0
+        longest = max(longest, run)
+    cur = 0
+    for i, (_, c) in enumerate(reversed(days)):
+        if c > 0:
+            cur += 1
+        elif i == 0:
             continue
-        if cur:
-            lines.append(cur)
-        cur = w
-    if cur:
-        lines.append(cur)
-    if not lines:
-        return [""]
-    if len(lines) <= max_lines:
-        return lines
-    kept = lines[:max_lines]
-    # fold leftover words into the last line, then ellipsize
-    extra = " ".join(lines[max_lines:])
-    last = kept[-1] + " " + extra
-    if len(last) > width:
-        last = last[: width - 1].rstrip()
-        last = last.rsplit(" ", 1)[0] if " " in last else last
-        last = last.rstrip(" ,;:-") + "…"
-    kept[-1] = last
-    return kept
+        else:
+            break
+    return longest, cur
 
 
-def lang_label(name: str | None, fallback: str | None = None) -> str:
-    if fallback:
-        return fallback
+def lang_label(name: str | None) -> str:
     if not name:
         return "Code"
-    if name == "Jupyter Notebook":
-        return "Jupyter"
-    return name
+    return "Jupyter" if name == "Jupyter Notebook" else name
 
 
-# ---------------------------------------------------------------------------
-# Cards, headings, numbers, README
-# ---------------------------------------------------------------------------
-
-def write(name: str, s: str) -> None:
-    _write_asset(name, s)
-
-
-def card(name: str, idx: int, desc: list[str], lang: str, kind: str = "", accent: str = SHU) -> str:
-    W, H = 430, 120
-    begin = round(idx * 0.9 % 8, 1)
-    defs = (
-        seigaiha("wv", "#1d2236", r=11)
-        + '<linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">'
-        '<stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="1"/></linearGradient>'
-        '<mask id="m"><rect x="250" width="180" height="120" fill="url(#fade)"/></mask>'
-        '<clipPath id="cp"><rect x="1" y="1" width="428" height="118" rx="12"/></clipPath>'
-    )
-    b = [f'<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="12" fill="{PANEL}" stroke="{LINE}"/>']
-    b.append(f'<g clip-path="url(#cp)"><rect width="{W}" height="{H}" fill="url(#wv)" mask="url(#m)" opacity="0.9"/>')
-    # a slow light sweep
-    b.append(
-        f'<rect x="-140" y="0" width="90" height="{H}" fill="#fff" opacity="0.03" transform="skewX(-20)">'
-        f'<animate attributeName="x" values="-140;-140;{W + 90}" keyTimes="0;0.75;1" dur="10s" begin="{begin}s" repeatCount="indefinite"/></rect></g>'
-    )
-    b.append(f'<rect x="1" y="22" width="4" height="52" rx="2" fill="{accent}"/>')
-    b.append(f'<circle cx="{W - 30}" cy="26" r="9" fill="{accent}"/>')
-    label = f"No.{idx + 1:02d}" if not kind else kind.upper()
-    b.append(
-        f'<text x="{W - 48}" y="30" font-family="{SANS}" font-size="10" fill="{MUTED}" text-anchor="end" letter-spacing="2">{xml(label)}</text>'
-    )
-    b.append(
-        f'<text x="22" y="38" font-family="{SERIF}" font-size="18" font-weight="bold" fill="{WASHI}">{xml(name)}</text>'
-    )
-    for i, line in enumerate(desc):
-        b.append(f'<text x="22" y="{62 + i * 17}" font-family="{SANS}" font-size="12.5" fill="{DIM}">{xml(line)}</text>')
-    col = LANG_COLORS.get(lang, LANG_COLORS["other"])
-    lw = text_w(lang, 11) + 34
-    lx = 22
-    b.append(f'<rect x="{lx}" y="{H - 30}" width="{lw:.0f}" height="20" rx="10" fill="{PANEL2}" stroke="{LINE}"/>')
-    b.append(f'<circle cx="{lx + 12}" cy="{H - 20}" r="4" fill="{col}"/>')
-    b.append(f'<text x="{lx + 22}" y="{H - 16}" font-family="{SANS}" font-size="11" fill="{WASHI}">{xml(lang)}</text>')
-    if kind:
-        b.append(
-            f'<text x="{W - 22}" y="{H - 16}" font-family="{SANS}" font-size="11" fill="{accent}" text-anchor="end" '
-            f'letter-spacing="1">OPEN  →</text>'
-        )
-    title = f"{name}: {' '.join(desc)} ({lang})"
-    return svg(W, H, "".join(b), defs, bg="none", title=title)
-
-
-def heading(fname: str, title: str, kanji: str, label: str) -> None:
-    _heading(fname, title, kanji, label)
-
-
-def largest_remainder(parts: list[tuple[str, float]], n: int = 100) -> list[tuple[str, int]]:
-    raw = [(name, n * share) for name, share in parts]
-    floors = [(name, int(v)) for name, v in raw]
-    leftover = n - sum(v for _, v in floors)
+def lang_shares(totals: dict[str, int], top: int = 5) -> list[tuple[str, int]]:
+    total = sum(totals.values()) or 1
+    items = sorted(totals.items(), key=lambda kv: -kv[1])
+    named, other = [], 0.0
+    for name, size in items:
+        share = size / total
+        if len(named) < top and share >= 0.01 and name not in ("Procfile", "Batchfile", "PowerShell", "Dockerfile"):
+            named.append((lang_label(name), share))
+        else:
+            other += share
+    parts = named + ([("other", other)] if other > 0.004 else [])
+    raw = [(n, 100 * s) for n, s in parts]
+    floors = [(n, int(v)) for n, v in raw]
+    left = 100 - sum(v for _, v in floors)
     order = sorted(range(len(raw)), key=lambda i: raw[i][1] - floors[i][1], reverse=True)
     counts = [v for _, v in floors]
-    for i in order[:leftover]:
+    for i in order[:left]:
         counts[i] += 1
     return [(floors[i][0], counts[i]) for i in range(len(floors)) if counts[i] > 0]
 
 
-def stats_svg(public_count: int, daily_count: int, app_count: int, lang_bytes: dict[str, int]):
-    W, H = 880, 230
-    b = []
-    boxes = [
-        (str(public_count), "PUBLIC REPOS", "庫"),
-        (str(daily_count), "BUILT FROM SCRATCH", "創"),
-        (str(app_count), "APPS YOU CAN USE", "作"),
-    ]
-    for i, (num, lab, kan) in enumerate(boxes):
-        bx, bw = 24 + i * 282, 268
-        b.append(f'<rect x="{bx}" y="14" width="{bw}" height="100" rx="12" fill="{PANEL}" stroke="{LINE}"/>')
-        b.append(
-            f'<text x="{bx + bw - 22}" y="96" font-family="{SERIF}" font-size="64" fill="{WASHI}" opacity="0.06" '
-            f'text-anchor="end">{kan}</text>'
-        )
-        b.append(
-            f'<text x="{bx + bw / 2}" y="70" font-family="{SERIF}" font-size="38" font-weight="bold" fill="{WASHI}" '
-            f'text-anchor="middle">{xml(num)}</text>'
-        )
-        b.append(f'<rect x="{bx + bw / 2 - 14}" y="80" width="28" height="2" rx="1" fill="{SHU}"/>')
-        b.append(
-            f'<text x="{bx + bw / 2}" y="100" font-family="{SANS}" font-size="11" fill="{DIM}" text-anchor="middle" '
-            f'letter-spacing="2">{lab}</text>'
-        )
+def md_escape(s: str) -> str:
+    for ch in "\\`*_[]<>|":
+        s = s.replace(ch, "\\" + ch)
+    return s
 
-    total = sum(lang_bytes.values()) or 1
-    items = sorted(lang_bytes.items(), key=lambda kv: -kv[1])
-    named, other = [], 0.0
-    for name, bytes_ in items:
-        label = "Jupyter" if name == "Jupyter Notebook" else name
-        share = bytes_ / total
-        if len(named) < 5 and share >= 0.008 and label not in ("Procfile",):
-            named.append((label, share))
-        else:
-            other += share
-    parts = named + ([("other", other)] if other > 0 else [])
-    langs = [(name, pct, LANG_COLORS.get(name, LANG_COLORS["other"])) for name, pct in largest_remainder(parts)]
 
-    b.append(f'<text x="24" y="146" font-family="{SANS}" font-size="11" fill="{MUTED}" letter-spacing="2">LANGUAGES</text>')
-    bx, bw, by = 24, 832, 156
-    b.append(f'<rect x="{bx}" y="{by}" width="{bw}" height="14" rx="7" fill="{PANEL}"/>')
-    b.append(f'<clipPath id="bar"><rect x="{bx}" y="{by}" width="{bw}" height="14" rx="7"/></clipPath><g clip-path="url(#bar)">')
-    x = bx
-    for name, p, col in langs:
-        w = bw * p / 100
-        b.append(f'<rect x="{x:.1f}" y="{by}" width="{max(w - 2, 1):.1f}" height="14" fill="{col}"/>')
-        x += w
-    b.append("</g>")
-    x = 24
-    for name, p, col in langs:
-        lab = f"{name} {p}%"
-        b.append(
-            f'<circle cx="{x + 5}" cy="{by + 40}" r="5" fill="{col}"/>'
-            f'<text x="{x + 16}" y="{by + 45}" font-family="{SANS}" font-size="13" fill="{DIM}">{xml(lab)}</text>'
-        )
-        x += 16 + text_w(lab, 13) + 28
-    title = (
-        f"{public_count} public repos, {daily_count} built from scratch, {app_count} apps. Languages: "
-        + ", ".join(f"{n} {p}%" for n, p, _ in langs)
+def html_attr(s: str) -> str:
+    return s.replace("&", "&amp;").replace('"', "&quot;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def picture(name: str, alt: str, width: str = "100%") -> str:
+    return (
+        "<picture>"
+        f'<source media="(prefers-color-scheme: dark)" srcset="assets/dark/{name}.svg">'
+        f'<source media="(prefers-color-scheme: light)" srcset="assets/light/{name}.svg">'
+        f'<img src="assets/dark/{name}.svg" width="{width}" alt="{html_attr(alt)}">'
+        "</picture>"
     )
-    return svg(W, H, "".join(b), bg="none", title=title), langs
 
 
-def card_links(names: list[str], alts: dict[str, str], href: dict[str, str] | None = None) -> str:
-    lines = ['<p align="center">']
-    for n in names:
-        url = (href or {}).get(n, f"https://github.com/{OWNER}/{n}")
-        lines.append(f'<a href="{url}"><img src="assets/card-{n}.svg" width="49%" alt="{xml(alts[n])}"/></a>')
-    lines.append("</p>")
-    return "\n".join(lines)
+def heading_html(key: str) -> str:
+    title, _, _, en = theme.HEADINGS[key]
+    return f'<h3 align="center">{picture("h-" + key, f"{title}: {en.capitalize()}")}</h3>'
 
 
-def img(src: str, alt: str) -> str:
-    return f'<p align="center"><img src="{src}" width="100%" alt="{xml(alt)}"/></p>'
-
-
-def update_readme(apps: list[str], main: list[str], other: list[str], alts: dict[str, str], stats_alt: str) -> None:
-    from theme import SKILLS
-    lines_txt = [l.strip() for l in (ROOT / "typing.txt").read_text(encoding="utf-8").splitlines() if l.strip()]
-    skills_alt = "Skills. " + " ".join(f"{l}: {', '.join(i)}." for l, i in SKILLS)
-    parts = [
-        img("assets/banner.svg", "Mazy (HisokaDrip). AI and ML student who builds Windows and Android apps. Kerala, India. Bahi Labs."),
-        img("assets/typing.svg", " · ".join(lines_txt)),
-        "",
-        img("assets/h-apps.svg", "Apps: download and use"),
-        card_links(apps, alts),
-        "",
-        img("assets/h-projects.svg", "Projects built from scratch"),
-        card_links(main, alts),
-        "",
-        img("assets/h-stack.svg", "Tools I use"),
-        img("assets/skills.svg", skills_alt),
-        "",
-        img("assets/h-stats.svg", "By the numbers"),
-        img("assets/stats.svg", stats_alt),
-        "",
-        img("assets/h-snake.svg", "A year of commits"),
-        img(
-            "https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/output/github-snake-dark.svg",
-            "Contribution graph being eaten by a snake",
-        ),
-        "",
-    ]
-    if other:
-        parts += [img("assets/h-other.svg", "More projects"), card_links(other, alts), ""]
-    parts.append(img("assets/footer.svg", "Fall seven times, stand up eight."))
-    README.write_text("\n".join(parts) + "\n", encoding="utf-8")
-
+# ---------------------------------------------------------------- main
 
 def main() -> int:
     token = _token()
     if not token:
-        print("no GitHub token (GITHUB_TOKEN / gh auth token)", file=sys.stderr)
+        print("no GitHub token", file=sys.stderr)
         return 1
-    repos = fetch_public_repos(token)
+    repos = public_repos(token)
     if not repos:
         print("GitHub returned no public repos", file=sys.stderr)
         return 1
-    public_count = len(repos)
-    daily = [r for r in repos if is_daily(r)]
-    daily.sort(key=lambda r: r["created"], reverse=True)
-    if not daily:
-        print("no daily repos matched; aborting so we don't wipe the grid", file=sys.stderr)
-        return 1
+    by = {r["name"]: r for r in repos}
+    total, days = calendar(token)
+    longest, current = streaks(days)
+    lang_totals = languages([r["name"] for r in repos], token)
+    langs = lang_shares(lang_totals)
 
-    by_name = {r["name"]: r for r in repos}
-    main_repos = daily[:MAIN_LIMIT]
-    overflow = daily[MAIN_LIMIT:]
-    other_names = [r["name"] for r in overflow] + [n for n in FEATURED_OTHER if n in by_name]
-    main_names = [r["name"] for r in main_repos]
+    apps = [a for a in APPS if a[0] in by]
+    featured = [n for n in FEATURED if n in by]
+    app_names = {a[0] for a in apps}
+    rest = [
+        r for r in repos
+        if r["name"] not in app_names and r["name"] not in featured and r["name"] not in HIDDEN and r["description"]
+    ]
+    # fill up the cards if a featured repo disappeared
+    for r in rest[:]:
+        if len(featured) >= 6:
+            break
+        if r["language"] == "Python":
+            featured.append(r["name"])
+            rest.remove(r)
 
-    lang_bytes = fetch_languages([r["name"] for r in repos], token)
-    if not lang_bytes:
-        print("language totals were empty; aborting", file=sys.stderr)
-        return 1
-
-    ASSETS.mkdir(exist_ok=True)
-    build_static()
+    theme.build_static()
     alts: dict[str, str] = {}
+    versions = {name: latest_version(name, token) for name, *_ in apps}
+    for p in theme.THEMES:
+        m = p["mode"]
+        for i, (name, kind, lang, text) in enumerate(apps):
+            icon = ASSETS / "icons" / f"{name}.png"
+            uri = theme.icon_data(icon) if icon.exists() else None
+            theme.write(f"{m}/card-{name}.svg", theme.app_card(p, name, kind, lang, text, uri, versions[name], i, wide=(i == 0)))
+        for i, name in enumerate(featured):
+            r = by[name]
+            theme.write(f"{m}/card-{name}.svg", theme.project_card(p, name, r["description"] or name, lang_label(r["language"]), i))
+        tiles = [
+            (f"{total:,}", "", "CONTRIBUTIONS THIS YEAR", "年"),
+            (str(longest), "days", "LONGEST STREAK", "連"),
+            (str(len(repos)), "", "PUBLIC REPOS", "庫"),
+            (str(len(apps)), "", "APPS YOU CAN USE", "作"),
+        ]
+        theme.write(f"{m}/numbers.svg", theme.numbers(p, tiles, langs))
+        theme.write(f"{m}/activity.svg", theme.activity(p, days, total))
 
-    def emit(name: str, idx: int) -> None:
-        repo = by_name[name]
-        meta = FEATURED_META.get(name, {})
-        desc = meta.get("desc") or wrap_desc(repo["description"] or name)
-        lang = meta.get("lang") or lang_label(repo["language"])
-        write(f"card-{name}.svg", card(name, idx, desc, lang))
-        alts[name] = f"{name}: {' '.join(desc)} ({lang})"
-        print(f"  No.{idx + 1:02d}  {name:40}  {desc}")
+    for i, (name, kind, lang, text) in enumerate(apps):
+        v = f", version {versions[name]}" if versions[name] else ""
+        alts[name] = f"{name}: {kind} in {lang}{v}. {text}"
+    for name in featured:
+        r = by[name]
+        alts[name] = f"{name} ({lang_label(r['language'])}): {r['description']}"
 
-    app_names = []
-    for i, (name, kind, lang, text) in enumerate(APPS):
-        if name not in by_name:
-            print(f"warn: app {name} is not a public repo; skipped", file=sys.stderr)
-            continue
-        desc = wrap_desc(text)
-        write(f"card-{name}.svg", card(name, i, desc, lang, kind=kind, accent=SAKURA))
-        alts[name] = f"{name}, {kind} in {lang}: {text}"
-        app_names.append(name)
-
-    print(f"public={public_count}  from-scratch={len(daily)}  main={len(main_names)}  other={len(other_names)}")
-    for i, n in enumerate(main_names):
-        emit(n, i)
-    for i, n in enumerate(other_names):
-        emit(n, len(main_names) + i)
-
-    heading("h-projects.svg", "PROJECTS", "創", f"つくる · {len(main_names)} BUILT FROM SCRATCH")
-    heading("h-other.svg", "MORE", "他", "ほか · OLDER AND SMALLER")
-    svg_text, langs = stats_svg(public_count, len(daily), len(app_names), lang_bytes)
-    write("stats.svg", svg_text)
-    stats_alt = (
-        f"{public_count} public repos, {len(daily)} built from scratch, {len(app_names)} apps. Languages: "
-        + ", ".join(f"{n} {p}%" for n, p, _ in langs)
+    busiest = max(days, key=lambda t: t[1]) if days else ("", 0)
+    numbers_alt = (
+        f"{total:,} contributions in the last year. Longest streak: {longest} days. Current streak: {current} days. "
+        f"{len(repos)} public repositories. {len(apps)} apps. Languages: " + ", ".join(f"{n} {pc}%" for n, pc in langs) + "."
     )
-    print("languages:", ", ".join(f"{n} {p}%" for n, p, _ in langs))
+    activity_alt = (
+        f"Contribution calendar for the last year: {total:,} contributions. "
+        f"Busiest day: {busiest[1]} contributions on {busiest[0]}."
+    )
 
-    update_readme(app_names, main_names, other_names, alts, stats_alt)
+    def cards(names: list[str], width: str = "49%", link=lambda n: f"{SITE}/{n}") -> str:
+        return "\n".join(f'<a href="{link(n)}">{picture("card-" + n, alts[n], width)}</a>' for n in names)
 
-    referenced = {f"card-{n}.svg" for n in (app_names + main_names + other_names)}
-    for path in ASSETS.glob("card-*.svg"):
-        if path.name not in referenced:
-            path.unlink()
-            print(f"removed stale {path.name}")
+    lines = [
+        '<p align="center">',
+        picture("hero", "Mazy (HisokaDrip): AI and ML student who builds Windows and Android apps. Kerala, India. "
+                "Freelance with BMYTech. The banner shows Mount Fuji with a pagoda, a lake and falling cherry blossoms: "
+                "at night under a full moon in dark mode, and in daytime under a red sun in light mode."),
+        "</p>",
+        "",
+        f'<p align="center">{picture("about", "About Mazy. " + " ".join(f"{l.title()}: {v}." for _, l, v in theme.ABOUT_ROWS))}</p>',
+        "",
+        heading_html("apps"),
+        "",
+        '<p align="center">',
+        cards([apps[0][0]], "100%"),
+        "</p>",
+        '<p align="center">',
+        cards([a[0] for a in apps[1:]]),
+        "</p>",
+        "",
+        heading_html("projects"),
+        "",
+        '<p align="center">',
+        cards(featured),
+        "</p>",
+        "",
+    ]
+    if rest:
+        lines += [
+            "<details>",
+            f"<summary><b>More projects ({len(rest)})</b></summary>",
+            "<br>",
+            "",
+        ]
+        for r in rest:
+            lang = lang_label(r["language"])
+            lines.append(f"- **[{md_escape(r['name'])}]({SITE}/{r['name']})** · {lang} · {md_escape(r['description'])}")
+        lines += ["", "</details>", ""]
+    tool_alt = "Toolbox. " + " ".join(
+        f"{en.title()}: {', '.join(i.replace(' · ', ' with ') for i in items)}." for _, en, items in theme.TOOLBOX
+    )
+    lines += [
+        heading_html("toolbox"),
+        "",
+        f'<p align="center">{picture("toolbox", tool_alt)}</p>',
+        "",
+        heading_html("numbers"),
+        "",
+        f'<p align="center">{picture("numbers", numbers_alt)}</p>',
+        "",
+        heading_html("activity"),
+        "",
+        f'<p align="center">{picture("activity", activity_alt)}</p>',
+        "",
+        f'<p align="center">{picture("footer", "A Japanese proverb: 七転び八起き, fall seven times, stand up eight.")}</p>',
+        "",
+    ]
+    README.write_text("\n".join(lines), encoding="utf-8")
+
+    keep = {f"card-{n}.svg" for n in [a[0] for a in apps] + featured}
+    for m in ("dark", "light"):
+        for path in (ASSETS / m).glob("card-*.svg"):
+            if path.name not in keep:
+                path.unlink()
+    print(f"repos={len(repos)} apps={len(apps)} featured={len(featured)} more={len(rest)} "
+          f"contributions={total} longest={longest} current={current} langs={langs}")
     return 0
 
 

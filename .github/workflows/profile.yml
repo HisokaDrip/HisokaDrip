@@ -1,8 +1,11 @@
-name: refresh projects and stats
+name: refresh profile page
 on:
   schedule:
     - cron: "30 2 * * *"
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["tools/**"]
 permissions:
   contents: write
 jobs:
@@ -11,6 +14,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - run: pip install --quiet fonttools brotli
       - run: python3 tools/update_profile.py
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -18,4 +22,4 @@ jobs:
           git config user.name "HisokaDrip"
           git config user.email "77979741+HisokaDrip@users.noreply.github.com"
           git add -A assets README.md
-          git diff --cached --quiet || (git commit -m "refresh projects and stats" && git push)
+          git diff --cached --quiet || (git commit -m "refresh profile page" && git push)
