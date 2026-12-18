@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Regenerate project cards, section headings, crime stats, and README links
-from the GitHub API. Banner, typing, skills, snake, and footer are left alone.
+"""Rebuild the whole profile page: theme pictures (tools/theme.py), app and
+project cards, numbers, and README, from the GitHub API.
 
 Daily / from-scratch projects are public, non-fork Python repos created on or
 after 2026-10-23, excluding the profile repo and a small denylist. The newest
-MAIN_LIMIT of those go in the projects grid; the rest keep CASE-### labels in
+MAIN_LIMIT of those go in the projects grid; the rest go under "More",
 Other Cases, followed by a fixed list of featured older repos.
 """
 from __future__ import annotations
@@ -35,11 +35,6 @@ NOT_DAILY = {
 FEATURED_OTHER = [
     "side-projects",
     "leetcode-solutions",
-    "TourismAi",
-    "The-Bridge",
-    "Ai-Scavenger-Hunt",
-    "ML-Mini-Project",
-    "Algorithm-Lab",
 ]
 FEATURED_META = {
     "side-projects": {
@@ -57,29 +52,21 @@ FEATURED_META = {
     "Algorithm-Lab": {"desc": ["python project"], "lang": "Python"},
 }
 
-# Batman theme primitives (same values as the original generator).
-F = "'JetBrains Mono','Fira Code','Cascadia Code',Consolas,'DejaVu Sans Mono',monospace"
-BG, PANEL, STEEL = "#07080a", "#14171c", "#2a2f38"
-Y, W_ = "#ffd400", "#ffffff"
-TXT, DIM, MUTED = "#f4f5f7", "#b3b9c4", "#5d6470"
-CW = 0.6
-BAT = (
-    "M0,-11 L3,-11 L5,-18 L6.5,-9 C12,-8 16,-12 18,-17 C30,-14 40,-6 40,4 "
-    "C36,-1 30,-1 27,3 C24,-2 18,-2 15,4 C11,0 4,4 0,14 C-4,4 -11,0 -15,4 "
-    "C-18,-2 -24,-2 -27,3 C-30,-1 -36,-1 -40,4 C-40,-6 -30,-14 -18,-17 "
-    "C-16,-12 -12,-8 -6.5,-9 L-5,-18 L-3,-11 Z"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from theme import (  # noqa: E402
+    BG, PANEL, PANEL2, LINE, WASHI, DIM, MUTED, SHU, SAKURA, GOLD, SANS, SERIF, MONO,
+    LANG_COLORS, xml, text_w, svg, write as _write_asset, heading as _heading, hanko,
+    seigaiha, build_static,
 )
-LANG_BAR_COLORS = {
-    "Python": Y,
-    "HTML": "#f4f5f7",
-    "Go": "#a7afbc",
-    "Rust": "#6b7280",
-    "JavaScript": "#c99a00",
-    "CSS": "#8b93a1",
-    "Jupyter": "#c99a00",
-    "C": "#6b7280",
-    "other": "#3d434e",
-}
+
+# The apps people can download and use, shown first.
+APPS = [
+    ("SpaceGoat", "Windows app", "Go", "See what is filling your disk, then clean it: storage map, junk, duplicates."),
+    ("SpaceGoat-Mobile", "Android app", "Kotlin", "The same for your phone: storage map, junk, copies and app sizes."),
+    ("Gobble", "Windows app", "Go", "Extract big .zip and .rar files without needing double the space."),
+    ("RigTune", "Windows app", "C#", "A PC optimizer that shows every change first and can undo it."),
+    ("OptiToggle", "Windows app", "C#", "Windows 11 performance tweaks with one-click rollback."),
+]
 
 # ---------------------------------------------------------------------------
 # GitHub API
@@ -236,15 +223,6 @@ def wrap_desc(text: str, width: int = 52, max_lines: int = 2) -> list[str]:
     return kept
 
 
-def xml(s: str) -> str:
-    return (
-        s.replace("&", "&amp;")
-        .replace("<", "&lt;")
-        .replace(">", "&gt;")
-        .replace('"', "&quot;")
-    )
-
-
 def lang_label(name: str | None, fallback: str | None = None) -> str:
     if fallback:
         return fallback
@@ -256,174 +234,58 @@ def lang_label(name: str | None, fallback: str | None = None) -> str:
 
 
 # ---------------------------------------------------------------------------
-# SVG helpers
+# Cards, headings, numbers, README
 # ---------------------------------------------------------------------------
 
-def bat(cx, cy, s, fill, extra=""):
-    return f'<path d="{BAT}" fill="{fill}" transform="translate({cx:g} {cy:g}) scale({s:g})" {extra}/>'
-
-
-def scan(id="sl", op=0.08):
-    return (
-        f'<pattern id="{id}" width="4" height="3" patternUnits="userSpaceOnUse">'
-        f'<rect width="4" height="1" fill="#000" opacity="{op * 4:.2f}"/></pattern>'
-    )
-
-
-def glow(id="gl", sd=2.2, x="-20%", w="140%"):
-    return (
-        f'<filter id="{id}" x="{x}" y="-60%" width="{w}" height="220%">'
-        f'<feGaussianBlur stdDeviation="{sd}" result="b"/>'
-        f'<feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
-    )
-
-
-def cham(x, y, w, h, c1=0, c2=0, c3=0, c4=0):
-    p = [
-        (x + c1, y),
-        (x + w - c2, y),
-        (x + w, y + c2),
-        (x + w, y + h - c3),
-        (x + w - c3, y + h),
-        (x + c4, y + h),
-        (x, y + h - c4),
-        (x, y + c1),
-    ]
-    out = []
-    for q in p:
-        if not out or out[-1] != q:
-            out.append(q)
-    return " ".join(f"{a:g},{b:g}" for a, b in out)
-
-
-def flick(attr, a, b, dur, begin=0):
-    return (
-        f'<animate attributeName="{attr}" values="{a};{a};{b};{a};{a};{b};{a};{a}" '
-        f'keyTimes="0;0.62;0.63;0.65;0.86;0.87;0.88;1" dur="{dur}s" begin="{begin}s" repeatCount="indefinite"/>'
-    )
-
-
-def shine_text(x, y, s, size, fill, weight="bold", ls=0, anchor="start", extra=""):
-    return (
-        f'<text x="{x}" y="{y}" font-family="{F}" font-size="{size}" font-weight="{weight}" '
-        f'letter-spacing="{ls}" text-anchor="{anchor}" fill="{fill}" {extra}>{s}</text>'
-    )
-
-
-def brackets(x, y, w, h, l, col, sw=2, op=1):
-    d = (
-        f"M{x},{y + l} V{y} H{x + l} M{x + w - l},{y} H{x + w} V{y + l} "
-        f"M{x + w},{y + h - l} V{y + h} H{x + w - l} M{x + l},{y + h} H{x} V{y + h - l}"
-    )
-    return f'<path d="{d}" fill="none" stroke="{col}" stroke-width="{sw}" opacity="{op}"/>'
-
-
-def ticks(x, y, n, step, h, col, op=1):
-    return "".join(
-        f'<rect x="{x + i * step}" y="{y}" width="1" height="{h if i % 5 else h * 2}" fill="{col}" opacity="{op}"/>'
-        for i in range(n)
-    )
-
-
-def svg(w, h, body, defs=""):
-    return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">'
-        f"<defs>{defs}</defs><rect width=\"{w}\" height=\"{h}\" fill=\"{BG}\"/>{body}</svg>\n"
-    )
-
-
 def write(name: str, s: str) -> None:
-    (ASSETS / name).write_text(s, encoding="utf-8")
+    _write_asset(name, s)
 
 
-def card(name: str, idx: int, tag: str, acc: str, title_col: str, desc: list[str], lang: str) -> str:
-    W, H = 430, 116
-    begin = round(idx * 0.7 % 6, 1)
-    poly = cham(2, 2, W - 4, H - 4, 0, 16, 0, 16)
+def card(name: str, idx: int, desc: list[str], lang: str, kind: str = "", accent: str = SHU) -> str:
+    W, H = 430, 120
+    begin = round(idx * 0.9 % 8, 1)
     defs = (
-        scan()
-        + glow("gl", 2)
-        + f'<clipPath id="cp"><polygon points="{poly}"/></clipPath>'
-        + '<linearGradient id="pg" x1="0" y1="0" x2="1" y2="1">'
-        '<stop offset="0" stop-color="#191c22"/><stop offset="1" stop-color="#0e1014"/></linearGradient>'
+        seigaiha("wv", "#1d2236", r=11)
+        + '<linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">'
+        '<stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="1"/></linearGradient>'
+        '<mask id="m"><rect x="250" width="180" height="120" fill="url(#fade)"/></mask>'
+        '<clipPath id="cp"><rect x="1" y="1" width="428" height="118" rx="12"/></clipPath>'
     )
-    b = [f'<polygon points="{poly}" fill="url(#pg)"/>']
+    b = [f'<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="12" fill="{PANEL}" stroke="{LINE}"/>']
+    b.append(f'<g clip-path="url(#cp)"><rect width="{W}" height="{H}" fill="url(#wv)" mask="url(#m)" opacity="0.9"/>')
+    # a slow light sweep
     b.append(
-        f'<g clip-path="url(#cp)">{bat(W - 70, H / 2 + 10, 2.2, STEEL, "opacity=\"0.35\"")}'
-        f'<rect width="{W}" height="{H}" fill="url(#sl)"/>'
-        f'<rect x="-120" y="0" width="80" height="{H}" fill="{W_}" opacity="0.035" transform="skewX(-20)">'
-        f'<animate attributeName="x" values="-120;-120;{W + 80}" keyTimes="0;0.7;1" dur="8s" begin="{begin}s" repeatCount="indefinite"/>'
-        f"</rect></g>"
+        f'<rect x="-140" y="0" width="90" height="{H}" fill="#fff" opacity="0.03" transform="skewX(-20)">'
+        f'<animate attributeName="x" values="-140;-140;{W + 90}" keyTimes="0;0.75;1" dur="10s" begin="{begin}s" repeatCount="indefinite"/></rect></g>'
+    )
+    b.append(f'<rect x="1" y="22" width="4" height="52" rx="2" fill="{accent}"/>')
+    b.append(f'<circle cx="{W - 30}" cy="26" r="9" fill="{accent}"/>')
+    label = f"No.{idx + 1:02d}" if not kind else kind.upper()
+    b.append(
+        f'<text x="{W - 48}" y="30" font-family="{SANS}" font-size="10" fill="{MUTED}" text-anchor="end" letter-spacing="2">{xml(label)}</text>'
     )
     b.append(
-        f'<polygon points="{poly}" fill="none" stroke="{acc}" stroke-width="1.2" stroke-opacity="0.35">'
-        + flick("stroke-opacity", 0.35, 0.9, 7, begin)
-        + "</polygon>"
+        f'<text x="22" y="38" font-family="{SERIF}" font-size="18" font-weight="bold" fill="{WASHI}">{xml(name)}</text>'
     )
-    b.append(
-        f'<polygon points="2,2 130,2 124,6 2,6" fill="{acc}"/>'
-        f'<rect x="134" y="2" width="16" height="2" fill="{acc}" opacity="0.5"/>'
-    )
-    b.append(f'<rect x="2" y="20" width="3" height="58" fill="{acc}"/>')
-    b.append(bat(W - 34, 18, 0.26, acc))
-    b.append(
-        f'<text x="{W - 50}" y="22" font-family="{F}" font-size="10" fill="{MUTED}" '
-        f'text-anchor="end" letter-spacing="1">{tag}-{idx + 1:03d}</text>'
-    )
-    b.append(shine_text(22, 36, xml(name), 16, title_col))
     for i, line in enumerate(desc):
+        b.append(f'<text x="22" y="{62 + i * 17}" font-family="{SANS}" font-size="12.5" fill="{DIM}">{xml(line)}</text>')
+    col = LANG_COLORS.get(lang, LANG_COLORS["other"])
+    lw = text_w(lang, 11) + 34
+    lx = 22
+    b.append(f'<rect x="{lx}" y="{H - 30}" width="{lw:.0f}" height="20" rx="10" fill="{PANEL2}" stroke="{LINE}"/>')
+    b.append(f'<circle cx="{lx + 12}" cy="{H - 20}" r="4" fill="{col}"/>')
+    b.append(f'<text x="{lx + 22}" y="{H - 16}" font-family="{SANS}" font-size="11" fill="{WASHI}">{xml(lang)}</text>')
+    if kind:
         b.append(
-            f'<text x="22" y="{60 + i * 17}" font-family="{F}" font-size="12" fill="{DIM}">{xml(line)}</text>'
+            f'<text x="{W - 22}" y="{H - 16}" font-family="{SANS}" font-size="11" fill="{accent}" text-anchor="end" '
+            f'letter-spacing="1">OPEN  →</text>'
         )
-    lang_u = lang.upper()
-    lw = round(len(lang_u) * 10 * CW + 30)
-    lx = W - 30 - lw
-    b.append(
-        f'<polygon points="{cham(lx, H - 30, lw, 18, 5, 0, 5, 0)}" fill="{STEEL}" '
-        f'stroke="{acc}" stroke-width="1" stroke-opacity="0.7"/>'
-    )
-    b.append(
-        f'<circle cx="{lx + 12}" cy="{H - 21}" r="3" fill="{acc}">'
-        f'<animate attributeName="opacity" values="1;0.3;1" dur="2.2s" begin="{begin}s" repeatCount="indefinite"/>'
-        f"</circle>"
-    )
-    b.append(
-        f'<text x="{lx + 21}" y="{H - 17.5}" font-family="{F}" font-size="10" fill="{TXT}" letter-spacing="1">{xml(lang_u)}</text>'
-    )
-    b.append(ticks(24, H - 20, 24, 4, 4, MUTED, 0.6))
-    b.append(brackets(W - 14, H - 14, 8, 8, 8, acc, 1.5))
-    return svg(W, H, "".join(b), defs)
+    title = f"{name}: {' '.join(desc)} ({lang})"
+    return svg(W, H, "".join(b), defs, bg="none", title=title)
 
 
-def heading(fname: str, title: str, label: str) -> None:
-    W, H = 880, 64
-    defs = glow("gl", 2.5) + scan()
-    b = [f'<polygon points="{cham(24, 13, 64, 36, 0, 10, 0, 10)}" fill="{Y}"/>', bat(56, 31, 0.62, BG)]
-    b.append(
-        f'<polygon points="{cham(24, 13, 64, 36, 0, 10, 0, 10)}" fill="#fff" opacity="0">'
-        f'<animate attributeName="opacity" values="0;0;0.35;0;0" keyTimes="0;0.9;0.92;0.95;1" dur="6s" repeatCount="indefinite"/>'
-        f"</polygon>"
-    )
-    t = f"// {title}"
-    size, ls = 21, 2
-    b.append(shine_text(104, 39, t, size, TXT, ls=ls))
-    tw = 104 + len(t) * (size * CW + ls) + 22
-    lw = len(label) * 11 * CW + 2 * len(label)
-    lx = 856 - lw - 20
-    b.append(f'<line x1="{tw:.0f}" y1="31" x2="{lx - 14:.0f}" y2="31" stroke="{STEEL}" stroke-width="2"/>')
-    b.append(
-        f'<line x1="{tw:.0f}" y1="31" x2="{tw + 50:.0f}" y2="31" stroke="{Y}" stroke-width="2" filter="url(#gl)">'
-        f'<animate attributeName="x2" values="{tw + 50:.0f};{lx - 14:.0f};{tw + 50:.0f}" dur="6s" repeatCount="indefinite"/>'
-        f"</line>"
-    )
-    b.append(f'<polygon points="{lx - 14:.0f},27 {lx - 6:.0f},31 {lx - 14:.0f},35" fill="{Y}"/>')
-    b.append(
-        f'<text x="856" y="35" font-family="{F}" font-size="11" fill="{Y}" text-anchor="end" letter-spacing="2">{xml(label)}</text>'
-    )
-    b.append('<line x1="24" y1="58" x2="856" y2="58" stroke="#1a1d23" stroke-width="1"/>')
-    b.append(f'<rect x="24" y="57" width="64" height="3" fill="{Y}"/>')
-    b.append(ticks(780, 55, 16, 5, 2, MUTED))
-    write(fname, svg(W, H, "".join(b), defs))
+def heading(fname: str, title: str, kanji: str, label: str) -> None:
+    _heading(fname, title, kanji, label)
 
 
 def largest_remainder(parts: list[tuple[str, float]], n: int = 100) -> list[tuple[str, int]]:
@@ -437,124 +299,113 @@ def largest_remainder(parts: list[tuple[str, float]], n: int = 100) -> list[tupl
     return [(floors[i][0], counts[i]) for i in range(len(floors)) if counts[i] > 0]
 
 
-def stats_svg(public_count: int, daily_count: int, lang_bytes: dict[str, int]) -> str:
-    W, H = 880, 214
-    defs = (
-        scan()
-        + glow("gl", 3)
-        + glow("gs", 1.6)
-        + '<linearGradient id="pg" x1="0" y1="0" x2="1" y2="1">'
-        '<stop offset="0" stop-color="#191c22"/><stop offset="1" stop-color="#0e1014"/></linearGradient>'
-    )
+def stats_svg(public_count: int, daily_count: int, app_count: int, lang_bytes: dict[str, int]):
+    W, H = 880, 230
     b = []
     boxes = [
-        (str(public_count), "PUBLIC REPOS"),
-        (str(daily_count), "FROM-SCRATCH BUILDS"),
-        ("1 / day", "NEW PROJECT CADENCE"),
+        (str(public_count), "PUBLIC REPOS", "庫"),
+        (str(daily_count), "BUILT FROM SCRATCH", "創"),
+        (str(app_count), "APPS YOU CAN USE", "作"),
     ]
-    for i, (num, lab) in enumerate(boxes):
-        bx = 24 + i * 282
-        bw = 268
+    for i, (num, lab, kan) in enumerate(boxes):
+        bx, bw = 24 + i * 282, 268
+        b.append(f'<rect x="{bx}" y="14" width="{bw}" height="100" rx="12" fill="{PANEL}" stroke="{LINE}"/>')
         b.append(
-            f'<polygon points="{cham(bx, 14, bw, 96, 0, 14, 0, 14)}" fill="url(#pg)" stroke="{Y}" '
-            f'stroke-width="1.2" stroke-opacity="0.35">'
-            + flick("stroke-opacity", 0.35, 0.9, 6, i)
-            + "</polygon>"
+            f'<text x="{bx + bw - 22}" y="96" font-family="{SERIF}" font-size="64" fill="{WASHI}" opacity="0.06" '
+            f'text-anchor="end">{kan}</text>'
         )
-        b.append(bat(bx + bw - 50, 70, 1.3, STEEL, 'opacity="0.45"'))
-        b.append(f'<polygon points="{bx},14 {bx + 80},14 {bx + 74},18 {bx},18" fill="{Y}"/>')
         b.append(
-            f'<text x="{bx + 14}" y="34" font-family="{F}" font-size="9" fill="{MUTED}" letter-spacing="1">FILE.{i + 1:02d}</text>'
+            f'<text x="{bx + bw / 2}" y="70" font-family="{SERIF}" font-size="38" font-weight="bold" fill="{WASHI}" '
+            f'text-anchor="middle">{xml(num)}</text>'
         )
-        b.append(shine_text(bx + bw / 2, 68, xml(num), 34, Y, anchor="middle", extra='filter="url(#gs)"'))
+        b.append(f'<rect x="{bx + bw / 2 - 14}" y="80" width="28" height="2" rx="1" fill="{SHU}"/>')
         b.append(
-            f'<text x="{bx + bw / 2}" y="93" font-family="{F}" font-size="11" fill="{DIM}" '
-            f'text-anchor="middle" letter-spacing="2">{lab}</text>'
+            f'<text x="{bx + bw / 2}" y="100" font-family="{SANS}" font-size="11" fill="{DIM}" text-anchor="middle" '
+            f'letter-spacing="2">{lab}</text>'
         )
 
     total = sum(lang_bytes.values()) or 1
-    # Keep the bar readable: top languages, then "other".
     items = sorted(lang_bytes.items(), key=lambda kv: -kv[1])
-    named = []
-    other = 0
+    named, other = [], 0.0
     for name, bytes_ in items:
         label = "Jupyter" if name == "Jupyter Notebook" else name
         share = bytes_ / total
-        if len(named) < 4 and share >= 0.008 and label not in ("Procfile",):
+        if len(named) < 5 and share >= 0.008 and label not in ("Procfile",):
             named.append((label, share))
         else:
             other += share
     parts = named + ([("other", other)] if other > 0 else [])
-    langs = [(name, pct, LANG_BAR_COLORS.get(name, "#3d434e")) for name, pct in largest_remainder(parts)]
+    langs = [(name, pct, LANG_COLORS.get(name, LANG_COLORS["other"])) for name, pct in largest_remainder(parts)]
 
-    b.append(f'<text x="24" y="136" font-family="{F}" font-size="10" fill="{MUTED}" letter-spacing="2">// LANGUAGE ANALYSIS</text>')
-    b.append(f'<text x="856" y="136" font-family="{F}" font-size="10" fill="{MUTED}" text-anchor="end" letter-spacing="2">100%</text>')
-    bx, bw, by = 24, 832, 144
-    b.append(f'<polygon points="{cham(bx, by, bw, 16, 0, 0, 6, 0)}" fill="{PANEL}" stroke="{STEEL}"/>')
-    x = bx + 3
+    b.append(f'<text x="24" y="146" font-family="{SANS}" font-size="11" fill="{MUTED}" letter-spacing="2">LANGUAGES</text>')
+    bx, bw, by = 24, 832, 156
+    b.append(f'<rect x="{bx}" y="{by}" width="{bw}" height="14" rx="7" fill="{PANEL}"/>')
+    b.append(f'<clipPath id="bar"><rect x="{bx}" y="{by}" width="{bw}" height="14" rx="7"/></clipPath><g clip-path="url(#bar)">')
+    x = bx
     for name, p, col in langs:
-        w = (bw - 6) * p / 100
-        b.append(f'<rect x="{x:.1f}" y="{by + 3}" width="{max(w - 2, 1):.1f}" height="10" fill="{col}"/>')
+        w = bw * p / 100
+        b.append(f'<rect x="{x:.1f}" y="{by}" width="{max(w - 2, 1):.1f}" height="14" fill="{col}"/>')
         x += w
-    b.append(
-        "".join(
-            f'<rect x="{bx + 3 + i * 8 + 6}" y="{by + 3}" width="2" height="10" fill="{PANEL}" opacity="0.85"/>'
-            for i in range(103)
-        )
-    )
-    b.append(
-        f'<rect x="{bx}" y="{by + 3}" width="24" height="10" fill="#fff" opacity="0.25">'
-        f'<animate attributeName="x" values="{bx};{bx + bw - 24}" dur="4s" repeatCount="indefinite"/></rect>'
-    )
+    b.append("</g>")
     x = 24
     for name, p, col in langs:
         lab = f"{name} {p}%"
         b.append(
-            f'<rect x="{x}" y="{by + 34}" width="10" height="10" fill="{col}" stroke="{STEEL}"/>'
-            f'<text x="{x + 16}" y="{by + 43}" font-family="{F}" font-size="12" fill="{DIM}">{xml(lab)}</text>'
+            f'<circle cx="{x + 5}" cy="{by + 40}" r="5" fill="{col}"/>'
+            f'<text x="{x + 16}" y="{by + 45}" font-family="{SANS}" font-size="13" fill="{DIM}">{xml(lab)}</text>'
         )
-        x += 16 + len(lab) * 12 * CW + 30
-    b.append(f'<rect width="{W}" height="{H}" fill="url(#sl)"/>')
-    return svg(W, H, "".join(b), defs), langs
+        x += 16 + text_w(lab, 13) + 28
+    title = (
+        f"{public_count} public repos, {daily_count} built from scratch, {app_count} apps. Languages: "
+        + ", ".join(f"{n} {p}%" for n, p, _ in langs)
+    )
+    return svg(W, H, "".join(b), bg="none", title=title), langs
 
 
-def card_links(names: list[str]) -> str:
+def card_links(names: list[str], alts: dict[str, str], href: dict[str, str] | None = None) -> str:
     lines = ['<p align="center">']
     for n in names:
-        lines.append(
-            f'<a href="https://github.com/{OWNER}/{n}"><img src="assets/card-{n}.svg" width="49%" alt="{xml(n)}"/></a>'
-        )
+        url = (href or {}).get(n, f"https://github.com/{OWNER}/{n}")
+        lines.append(f'<a href="{url}"><img src="assets/card-{n}.svg" width="49%" alt="{xml(alts[n])}"/></a>')
     lines.append("</p>")
     return "\n".join(lines)
 
 
-def update_readme(main: list[str], other: list[str]) -> None:
-    text = README.read_text(encoding="utf-8")
-    # Replace the two card grids, leaving headings and everything else intact.
-    import re
+def img(src: str, alt: str) -> str:
+    return f'<p align="center"><img src="{src}" width="100%" alt="{xml(alt)}"/></p>'
 
-    pattern = re.compile(
-        r'(<p align="center"><img src="assets/h-projects\.svg"[^>]*>\s*</p>\s*)'
-        r'<p align="center">.*?</p>'
-        r'(.*?<!--STATSPLIT-->)?'
-        r'(.*?\<p align="center"><img src="assets/h-stack\.svg")',
-        re.S,
-    )
-    # Simpler: split on known heading markers.
-    start_proj = text.find('<p align="center"><img src="assets/h-projects.svg"')
-    start_stack = text.find('<p align="center"><img src="assets/h-stack.svg"')
-    start_other = text.find('<p align="center"><img src="assets/h-other.svg"')
-    start_footer = text.find('<p align="center"><img src="assets/footer.svg"')
-    if min(start_proj, start_stack, start_other, start_footer) < 0:
-        raise RuntimeError("README is missing an expected section marker; refusing to rewrite it")
-    # from h-projects through just before h-stack: heading + cards
-    proj_head_end = text.find("</p>", start_proj) + 4
-    new_proj = text[start_proj:proj_head_end] + "\n" + card_links(main) + "\n\n"
-    # from h-other through just before footer
-    other_head_end = text.find("</p>", start_other) + 4
-    new_other = text[start_other:other_head_end] + "\n" + card_links(other) + "\n\n"
-    updated = text[:start_proj] + new_proj + text[start_stack:start_other] + new_other + text[start_footer:]
-    README.write_text(updated, encoding="utf-8")
+
+def update_readme(apps: list[str], main: list[str], other: list[str], alts: dict[str, str], stats_alt: str) -> None:
+    from theme import SKILLS
+    lines_txt = [l.strip() for l in (ROOT / "typing.txt").read_text(encoding="utf-8").splitlines() if l.strip()]
+    skills_alt = "Skills. " + " ".join(f"{l}: {', '.join(i)}." for l, i in SKILLS)
+    parts = [
+        img("assets/banner.svg", "Mazy (HisokaDrip). AI and ML student who builds Windows and Android apps. Kerala, India. Bahi Labs."),
+        img("assets/typing.svg", " · ".join(lines_txt)),
+        "",
+        img("assets/h-apps.svg", "Apps: download and use"),
+        card_links(apps, alts),
+        "",
+        img("assets/h-projects.svg", "Projects built from scratch"),
+        card_links(main, alts),
+        "",
+        img("assets/h-stack.svg", "Tools I use"),
+        img("assets/skills.svg", skills_alt),
+        "",
+        img("assets/h-stats.svg", "By the numbers"),
+        img("assets/stats.svg", stats_alt),
+        "",
+        img("assets/h-snake.svg", "A year of commits"),
+        img(
+            "https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/output/github-snake-dark.svg",
+            "Contribution graph being eaten by a snake",
+        ),
+        "",
+    ]
+    if other:
+        parts += [img("assets/h-other.svg", "More projects"), card_links(other, alts), ""]
+    parts.append(img("assets/footer.svg", "Fall seven times, stand up eight."))
+    README.write_text("\n".join(parts) + "\n", encoding="utf-8")
 
 
 def main() -> int:
@@ -585,41 +436,47 @@ def main() -> int:
         return 1
 
     ASSETS.mkdir(exist_ok=True)
-    used = set()
+    build_static()
+    alts: dict[str, str] = {}
 
-    def emit(name: str, idx: int, tag: str, acc: str, title_col: str) -> None:
+    def emit(name: str, idx: int) -> None:
         repo = by_name[name]
         meta = FEATURED_META.get(name, {})
-        if meta.get("desc"):
-            desc = meta["desc"]
-        else:
-            desc = wrap_desc(repo["description"] or name)
+        desc = meta.get("desc") or wrap_desc(repo["description"] or name)
         lang = meta.get("lang") or lang_label(repo["language"])
-        write(f"card-{name}.svg", card(name, idx, tag, acc, title_col, desc, lang))
-        used.add(name)
-        print(f"  {tag}-{idx + 1:03d}  {name:40}  {desc}")
+        write(f"card-{name}.svg", card(name, idx, desc, lang))
+        alts[name] = f"{name}: {' '.join(desc)} ({lang})"
+        print(f"  No.{idx + 1:02d}  {name:40}  {desc}")
+
+    app_names = []
+    for i, (name, kind, lang, text) in enumerate(APPS):
+        if name not in by_name:
+            print(f"warn: app {name} is not a public repo; skipped", file=sys.stderr)
+            continue
+        desc = wrap_desc(text)
+        write(f"card-{name}.svg", card(name, i, desc, lang, kind=kind, accent=SAKURA))
+        alts[name] = f"{name}, {kind} in {lang}: {text}"
+        app_names.append(name)
 
     print(f"public={public_count}  from-scratch={len(daily)}  main={len(main_names)}  other={len(other_names)}")
     for i, n in enumerate(main_names):
-        emit(n, i, "CASE", Y, W_)
-    # Overflow dailies keep CASE labels with a continuing index.
-    for i, n in enumerate(overflow):
-        emit(n["name"], len(main_names) + i, "CASE", Y, W_)
-    cold = [n for n in other_names if n not in {r["name"] for r in overflow}]
-    for i, n in enumerate(cold):
-        emit(n, i, "COLD", "#8b93a1", Y)
+        emit(n, i)
+    for i, n in enumerate(other_names):
+        emit(n, len(main_names) + i)
 
-    heading("h-projects.svg", "BAT-COMPUTER: PROJECTS", f"[ {len(main_names):02d} FILES ]")
-    heading("h-other.svg", "OTHER CASES", "[ COLD FILES ]")
-    svg_text, langs = stats_svg(public_count, len(daily), lang_bytes)
+    heading("h-projects.svg", "PROJECTS", "創", f"つくる · {len(main_names)} BUILT FROM SCRATCH")
+    heading("h-other.svg", "MORE", "他", "ほか · OLDER AND SMALLER")
+    svg_text, langs = stats_svg(public_count, len(daily), len(app_names), lang_bytes)
     write("stats.svg", svg_text)
+    stats_alt = (
+        f"{public_count} public repos, {len(daily)} built from scratch, {len(app_names)} apps. Languages: "
+        + ", ".join(f"{n} {p}%" for n, p, _ in langs)
+    )
     print("languages:", ", ".join(f"{n} {p}%" for n, p, _ in langs))
 
-    update_readme(main_names, other_names)
+    update_readme(app_names, main_names, other_names, alts, stats_alt)
 
-    # Drop generated cards that are no longer referenced (leave non-card assets).
-    keep_prefixes = ("card-",)
-    referenced = {f"card-{n}.svg" for n in (main_names + other_names)}
+    referenced = {f"card-{n}.svg" for n in (app_names + main_names + other_names)}
     for path in ASSETS.glob("card-*.svg"):
         if path.name not in referenced:
             path.unlink()
