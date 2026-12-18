@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/banner.svg" width="100%" alt="Mazy (HisokaDrip). AI and ML student who builds Windows and Android apps. Kerala, India. Bahi Labs."/></p>
+<p align="center"><img src="assets/banner.svg" width="100%" alt="Mazy (HisokaDrip). AI and ML student who builds Windows and Android apps. Kerala, India. BMYTech."/></p>
 <p align="center"><img src="assets/typing.svg" width="100%" alt="I build apps that free up space on your PC and phone · AI &amp; ML student, learning by building from scratch · ものづくり — the craft of making things · Open to freelance work with Bahi Labs"/></p>
 
 <p align="center"><img src="assets/h-apps.svg" width="100%" alt="Apps: download and use"/></p>
