@@ -168,11 +168,15 @@ def calendar_from_page() -> tuple[int, list[tuple[str, int]]]:
 
 
 def calendar(token: str) -> tuple[int, list[tuple[str, int]]]:
+    """Same numbers as the graph on the profile page (it also counts private work)."""
     try:
-        return calendar_graphql(token)
+        total, days = calendar_from_page()
+        if len(days) > 300:
+            return total, days
+        raise RuntimeError(f"only {len(days)} days found")
     except Exception as e:
-        print(f"warn: GraphQL calendar failed ({e}); reading the public graph instead", file=sys.stderr)
-        return calendar_from_page()
+        print(f"warn: public graph failed ({e}); using the API instead", file=sys.stderr)
+        return calendar_graphql(token)
 
 
 def calendar_graphql(token: str) -> tuple[int, list[tuple[str, int]]]:
@@ -213,7 +217,7 @@ def lang_label(name: str | None) -> str:
     return "Jupyter" if name == "Jupyter Notebook" else name
 
 
-def lang_shares(totals: dict[str, int], top: int = 5) -> list[tuple[str, int]]:
+def lang_shares(totals: dict[str, int], top: int = 6) -> list[tuple[str, int]]:
     total = sum(totals.values()) or 1
     items = sorted(totals.items(), key=lambda kv: -kv[1])
     named, other = [], 0.0
