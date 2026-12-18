@@ -333,6 +333,12 @@ def main() -> int:
         f"Busiest day: {busiest[1]} contributions on {busiest[0]}."
     )
 
+    musashi_alt = (
+        "A line from Miyamoto Musashi's The Book of Five Rings, 1645: 千日の稽古を鍛とし、万日の稽古を錬とす. "
+        "In English: a thousand days of practice to forge, ten thousand days to polish. "
+        "Shown as an ink painting of misty mountains, a brush circle around the moon or sun, and a lone traveller in a straw hat."
+    )
+
     def cards(names: list[str], width: str = "49%", link=lambda n: f"{SITE}/{n}") -> str:
         return "\n".join(f'<a href="{link(n)}">{picture("card-" + n, alts[n], width)}</a>' for n in names)
 
@@ -387,6 +393,8 @@ def main() -> int:
         heading_html("activity"),
         "",
         f'<p align="center">{picture("activity", activity_alt)}</p>',
+        "",
+        f'<p align="center">{picture("musashi", musashi_alt)}</p>',
         "",
         f'<p align="center">{picture("footer", "A Japanese proverb: 七転び八起き, fall seven times, stand up eight.")}</p>',
         "",

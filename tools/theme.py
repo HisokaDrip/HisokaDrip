@@ -29,6 +29,7 @@ JP_STRINGS = [
     "名学地作志証業", "作品", "アプリ", "創", "つくったもの", "道具", "どうぐ", "数", "かず",
     "跡", "あしあと", "言語", "作る", "壱弐参肆伍陸漆捌玖拾", "一二三四五六七八九十月",
     "日月火水木金土", "年連庫作", "匠", "夜昼春桜富士山雲夢心", "他", "ほか",
+    "千日の稽古を鍛とし、万日の稽古を錬とす", "宮本武蔵", "五輪書", "水之巻", "鍛錬",
 ]
 
 NIGHT = {
@@ -950,6 +951,149 @@ def activity(p: dict, days: list[tuple[str, int]], total: int) -> str:
     return doc.render("Activity", alt)
 
 
+# ---------------------------------------------------------------- Musashi (ink painting)
+
+def enso(cx, cy, R, w0, w1, start, sweep, seed=3) -> str:
+    """A brush circle: thick where the brush lands, thinning as it lifts."""
+    rnd = random.Random(seed)
+    ph = rnd.uniform(0, 6.28)
+    outer, inner = [], []
+    n = 140
+    for i in range(n + 1):
+        t = i / n
+        a = math.radians(start + sweep * t)
+        w = (w0 * min(1.0, t / 0.05)) * (1 - 0.8 * t) + w1 * t
+        r = R * (1 + 0.03 * math.sin(2 * a + ph) + 0.012 * math.sin(7 * a))
+        outer.append((cx + (r + w / 2) * math.cos(a), cy + (r + w / 2) * math.sin(a)))
+        inner.append((cx + (r - w / 2) * math.cos(a), cy + (r - w / 2) * math.sin(a)))
+    pts = outer + inner[::-1]
+    return "M" + " L".join(f"{f(x)},{f(y)}" for x, y in pts) + " Z"
+
+
+def peaks(x0, x1, base, tops, seed) -> str:
+    """Steep ink-painting mountains: a row of sharp peaks."""
+    rnd = random.Random(seed)
+    pts = [(x0, base)]
+    for px, ph in tops:
+        lw, rw = rnd.uniform(26, 44), rnd.uniform(26, 44)
+        pts += [(px - lw, base - ph * 0.35), (px - lw * 0.45, base - ph * 0.78), (px - 4, base - ph * 0.97),
+                (px, base - ph), (px + 5, base - ph * 0.94), (px + rw * 0.5, base - ph * 0.72), (px + rw, base - ph * 0.3)]
+    pts.append((x1, base))
+    return "M" + " L".join(f"{f(x)},{f(y)}" for x, y in pts) + " Z"
+
+
+def traveller(x, y, s, col) -> str:
+    """A small wanderer in a straw hat with a walking stick, seen from behind."""
+    return (
+        f'<g transform="translate({f(x)} {f(y)}) scale({s})" fill="{col}">'
+        f'<path d="M-10,0 L0,-5.5 L10,0 Q0,2 -10,0 Z"/>'
+        f'<path d="M-3.6,1.2 L3.6,1.2 L6.8,17 Q0,19 -6.8,17 Z"/>'
+        f'<path d="M-2.2,17.5 L-3.2,26 L-1.4,26 L-0.6,17.8 Z M2.2,17.5 L3.2,26 L1.4,26 L0.6,17.8 Z"/>'
+        f'<path d="M7.5,-1 L10.5,26" stroke="{col}" stroke-width="1.1" stroke-linecap="round"/>'
+        f"</g>"
+    )
+
+
+def seal2(doc: Doc, x, y, size, chars, col) -> str:
+    """A red seal with two characters, top to bottom."""
+    fs = size * 0.4
+    t = "".join(
+        doc.text(0, -size * 0.2 + k * size * 0.42 + fs * 0.36, ch, "brush", 400, fs, "#fbf5ea", anchor="middle")
+        for k, ch in enumerate(chars)
+    )
+    return (
+        f'<g transform="translate({f(x)} {f(y)}) rotate(-3)" filter="url(#inkseal)">'
+        f'<rect x="{f(-size * 0.34)}" y="{f(-size / 2)}" width="{f(size * 0.68)}" height="{f(size)}" rx="{f(size * 0.08)}" fill="{col}"/>{t}</g>'
+    )
+
+
+QUOTE_JP = ("千日の稽古を鍛とし", "万日の稽古を錬とす")
+QUOTE_EN = ("A thousand days of practice to forge,", "ten thousand days to polish.")
+
+
+def musashi(p: dict) -> str:
+    night = p["mode"] == "dark"
+    Wd, H = W, 256
+    doc = Doc(Wd, H, p)
+    ink = "#d9d2c3" if night else "#1d1c22"
+    bg = "#0d1018" if night else "#f8f3e9"
+    orb = "#efe2bf" if night else p["shu"]
+    doc.defs += [
+        '<clipPath id="mclip"><rect width="880" height="256" rx="18"/></clipPath>',
+        f'<linearGradient id="wash" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{ink}" stop-opacity="1"/>'
+        f'<stop offset="0.55" stop-color="{ink}" stop-opacity="0.35"/><stop offset="1" stop-color="{ink}" stop-opacity="0"/></linearGradient>',
+        '<filter id="inkedge" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="3" seed="9" result="n"/>'
+        '<feDisplacementMap in="SourceGraphic" in2="n" scale="5"/><feGaussianBlur stdDeviation="0.6"/></filter>',
+        '<filter id="dry" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.35 0.03" numOctaves="2" seed="5" result="n"/>'
+        '<feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.2 2.55" result="holes"/>'
+        '<feComposite in="SourceGraphic" in2="holes" operator="in" result="t"/><feDisplacementMap in="t" in2="n" scale="2.5"/></filter>',
+        '<filter id="inkseal" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="2" seed="2" result="t"/>'
+        '<feDisplacementMap in="SourceGraphic" in2="t" scale="1.6"/></filter>',
+        '<filter id="mist" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="9"/></filter>',
+        '<linearGradient id="scenefade" x1="0" y1="0" x2="1" y2="0"><stop offset="0.62" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>',
+        '<mask id="scenemask"><rect width="440" height="256" fill="url(#scenefade)"/></mask>',
+        paper("paper", 0.06 if not night else 0.05),
+    ]
+    b = ['<g clip-path="url(#mclip)">', f'<rect width="{Wd}" height="{H}" fill="{bg}"/>']
+    b.append(f'<rect x="0.5" y="0.5" width="{Wd - 1}" height="{H - 1}" rx="18" fill="none" stroke="{p["line"]}"/>')
+
+    # the ink scene on the left, fading out toward the words
+    sc = ['<g mask="url(#scenemask)">']
+    sc.append(f'<circle cx="168" cy="92" r="23" fill="{orb}" opacity="{0.95 if night else 0.9}"/>')
+    sc.append(f'<path d="{enso(150, 104, 70, 17, 2.5, 115, 318)}" fill="{ink}" opacity="0.92" filter="url(#dry)"/>')
+    layers = [
+        (0.16, 214, [(70, 118), (128, 150), (196, 128), (262, 104), (330, 90)], 11),
+        (0.30, 228, [(30, 96), (100, 120), (172, 92), (236, 112), (300, 78), (380, 66)], 12),
+        (0.55, 244, [(-10, 70), (60, 88), (140, 62), (210, 74), (290, 52), (360, 44)], 13),
+    ]
+    for op, base, tops, seed in layers:
+        sc.append(f'<path d="{peaks(-40, 460, base, tops, seed)}" fill="url(#wash)" opacity="{op}" filter="url(#inkedge)"/>')
+    mist_col = "#0d1018" if night else "#f8f3e9"
+    mist_op = 0.45 if night else 0.85
+    for x, y, w_ in ((30, 176, 320), (-30, 214, 380)):
+        sc.append(f'<rect x="{x}" y="{y}" width="{w_}" height="18" rx="9" fill="{mist_col}" opacity="{mist_op}" filter="url(#mist)"/>')
+    # a rock in front, and the wanderer looking out at the mountains
+    sc.append(f'<path d="M150,256 C176,240 214,229 256,225 C292,222 322,232 352,256 Z" fill="url(#wash)" opacity="0.75" filter="url(#inkedge)"/>')
+    sc.append(traveller(256, 197, 1.05, ink))
+    rnd = random.Random(6)
+    for i in range(3):
+        bx, by = 236 + i * 26 + rnd.uniform(-4, 4), 52 + i * 9
+        sc.append(
+            f'<path d="M{f(bx - 5)},{f(by)} Q{f(bx - 2.5)},{f(by - 3)} {f(bx)},{f(by)} Q{f(bx + 2.5)},{f(by - 3)} {f(bx + 5)},{f(by)}" '
+            f'fill="none" stroke="{ink}" stroke-width="1.1" stroke-linecap="round" opacity="0.7"/>'
+        )
+    sc.append("</g>")
+    b += sc
+
+    # the words: English in the middle, the original as two columns on the right
+    mx = 560
+    label_jp = "宮本武蔵"
+    lw = doc.tw(label_jp, "mincho", 700, 13, 3)
+    en_lab = "MIYAMOTO MUSASHI, 1645"
+    ew = doc.tw(en_lab, "mono", 400, 10.5, 2.4)
+    total_w = lw + 14 + ew
+    lx = mx - total_w / 2
+    b.append(doc.text(lx, 70, label_jp, "mincho", 700, 13, p["shu"], ls=3))
+    b.append(doc.text(lx + lw + 14, 70, en_lab, "mono", 400, 10.5, p["muted"], ls=2.4))
+    b.append(doc.text(mx, 118, QUOTE_EN[0], "serif", 600, 27, p["text"], anchor="middle"))
+    b.append(doc.text(mx, 152, QUOTE_EN[1], "serif", 600, 27, p["text"], anchor="middle"))
+    b.append(f'<rect x="{mx - 16}" y="170" width="32" height="2" rx="1" fill="{p["shu"]}"/>')
+    b.append(doc.text(mx, 198, "The Book of Five Rings  ·  Water scroll", "sans", 400, 13, p["dim"], anchor="middle"))
+    for k, col_text in enumerate(QUOTE_JP):
+        x = 838 - k * 36
+        b.append(vertical(doc, x, 48, col_text, "brush", 400, 21, p["text"], gap=1.0))
+    b.append(seal2(doc, 766, 196, 40, "鍛錬", p["seal"]))
+    b.append(f'<rect width="{Wd}" height="{H}" filter="url(#paper)"/>')
+    b.append("</g>")
+    doc.add(*b)
+    scene = "a pale moon" if night else "a red sun"
+    return doc.render(
+        "Miyamoto Musashi, The Book of Five Rings (1645): 千日の稽古を鍛とし、万日の稽古を錬とす",
+        f"A thousand days of practice to forge, ten thousand days to polish. Ink painting of misty mountains, "
+        f"a brush circle around {scene}, and a lone traveller in a straw hat.",
+    )
+
+
 # ---------------------------------------------------------------- footer
 
 def footer(p: dict) -> str:
@@ -999,6 +1143,7 @@ def build_static() -> None:
         write(f"{m}/about.svg", about(p))
         write(f"{m}/toolbox.svg", toolbox(p))
         write(f"{m}/footer.svg", footer(p))
+        write(f"{m}/musashi.svg", musashi(p))
         for key in HEADINGS:
             write(f"{m}/h-{key}.svg", heading(p, key))
 
