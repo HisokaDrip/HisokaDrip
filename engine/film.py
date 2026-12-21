@@ -88,7 +88,7 @@ def film(exe: Path, names: list[str]) -> None:
             size = "x".join(a[2:] for a in view.split()[:2])
             cam = subprocess.Popen([str(exe), *f"{LOOP} {view} {light} f0=0 f1=360 spp={spp} out=-".split()], cwd=BUILD, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb48le", "-s", size, "-r", "30", "-i", "-",
-                            "-c:v", "libsvtav1", "-preset", "4", "-crf", "27", "-g", "999", "-pix_fmt", "yuv420p10le", "-loop", "0",
+                            "-c:v", "libsvtav1", "-preset", "4", "-crf", "32", "-g", "999", "-pix_fmt", "yuv420p10le", "-loop", "0",
                             str(RENDER / f"film-{tone}{end}.avif")], stdin=cam.stdout, check=True)
 
 
