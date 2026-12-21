@@ -1235,7 +1235,7 @@ def activity(p: dict, days: list[tuple[str, int]], total: int) -> str:
         pts = [(x0 - 14, base)]
         for w in range(weeks):
             v = grid[r][w]
-            pts.append((x0 + w * step, base - peak_h * (v / mx) ** 0.6))
+            pts.append((x0 + w * step, base - peak_h * math.log1p(v) / math.log1p(mx)))
         pts.append((x1 + 14, base))
         edge = _smooth(pts)
         body = edge + f" L{f(x1 + 14)},{f(base + 40)} L{f(x0 - 14)},{f(base + 40)} Z"
@@ -1262,7 +1262,7 @@ def activity(p: dict, days: list[tuple[str, int]], total: int) -> str:
         i_max = max(range(len(days)), key=lambda i: (days[i][1], i))
         w, r = divmod(i_max, 7)
         px = x0 + w * step
-        py = base0 + r * gapy - peak_h * (days[i_max][1] / mx) ** 0.6
+        py = base0 + r * gapy - peak_h
         d = dt.date.fromisoformat(days[i_max][0])
         label = f"PEAK {days[i_max][1]} · {d.day} {MONTHS[d.month - 1]}"
         ly = max(py - 14, 58)
