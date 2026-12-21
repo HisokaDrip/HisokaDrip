@@ -30,6 +30,9 @@ FAMILIES = {
     "sans": "inter",        # body text
     "kana": "zenkaku",      # small Japanese labels
     "mono": "jetbrains",    # small technical labels
+    "display": "michroma",  # desert theme: big wide titles
+    "wide": "syncopate",    # desert theme: small wide labels
+    "grotesk": "spacegrotesk",  # desert theme: card titles
 }
 
 
@@ -166,6 +169,11 @@ def build_masters(src_root: Path, japanese: str) -> None:
         ("zenkaku", 700): sorted(glob.glob(str(fs / "zen-kaku-gothic-new/files/zen-kaku-gothic-new-*-700-normal.woff2"))),
         ("jetbrains", 400): sorted(glob.glob(str(fs / "jetbrains-mono/files/jetbrains-mono-latin*-400-normal.woff2"))),
         ("jetbrains", 500): sorted(glob.glob(str(fs / "jetbrains-mono/files/jetbrains-mono-latin*-500-normal.woff2"))),
+        ("michroma", 400): sorted(glob.glob(str(fs / "michroma/files/michroma-latin*-400-normal.woff2"))),
+        ("syncopate", 400): sorted(glob.glob(str(fs / "syncopate/files/syncopate-latin*-400-normal.woff2"))),
+        ("syncopate", 700): sorted(glob.glob(str(fs / "syncopate/files/syncopate-latin*-700-normal.woff2"))),
+        ("spacegrotesk", 500): sorted(glob.glob(str(fs / "space-grotesk/files/space-grotesk-latin*-500-normal.woff2"))),
+        ("spacegrotesk", 600): sorted(glob.glob(str(fs / "space-grotesk/files/space-grotesk-latin*-600-normal.woff2"))),
         ("inter", 400): ["/usr/share/fonts/opentype/inter/Inter-Regular.otf"],
         ("inter", 500): ["/usr/share/fonts/opentype/inter/Inter-Medium.otf"],
         ("inter", 600): ["/usr/share/fonts/opentype/inter/Inter-SemiBold.otf"],

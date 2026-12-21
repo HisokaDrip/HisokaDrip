@@ -803,7 +803,7 @@ def app_card(p: dict, name: str, kind: str, lang: str, text: str, icon_uri: str 
     return doc.render(f"{name}: {kind} in {lang}", text)
 
 
-def project_card(p: dict, name: str, text: str, lang: str, idx: int) -> str:
+def project_card(p: dict, name: str, text: str, lang: str, idx: int, extra: dict | None = None) -> str:
     Wd, H = 432, 158
     doc = Doc(Wd, H, p)
     b = [panel(doc, 0, 0, Wd, H, 16), wave_corner(doc, 0, 0, Wd, H, 16)]
@@ -1136,7 +1136,33 @@ def footer(p: dict) -> str:
     return doc.render("Fall seven times, stand up eight", "A Japanese proverb, 七転び八起き, over a calm lake at sunset.")
 
 
-def build_static() -> None:
+def heading_alt(key: str) -> str:
+    title, _, _, en = HEADINGS[key]
+    return f"{title}: {en.capitalize()}"
+
+
+def numbers_svg(p: dict, stats: dict) -> str:
+    tiles = [
+        (f"{stats['total']:,}", "", "CONTRIBUTIONS THIS YEAR", "年"),
+        (str(stats["longest"]), "days", "LONGEST STREAK", "連"),
+        (str(len(stats["repo_langs"])), "", "PUBLIC REPOS", "庫"),
+        (str(stats["apps"]), "", "APPS YOU CAN USE", "作"),
+    ]
+    return numbers(p, tiles, stats["langs"])
+
+
+ALT = {
+    "hero": ("Mazy (HisokaDrip): AI and ML student who builds Windows and Android apps. Kerala, India. "
+             "Freelance with BMYTech. The banner shows Mount Fuji with a pagoda, a lake and falling cherry blossoms: "
+             "at night under a full moon in dark mode, and in daytime under a red sun in light mode."),
+    "musashi": ("A line from Miyamoto Musashi's The Book of Five Rings, 1645: 千日の稽古を鍛とし、万日の稽古を錬とす. "
+                "In English: a thousand days of practice to forge, ten thousand days to polish. "
+                "Shown as an ink painting of misty mountains, a brush circle around the moon or sun, and a lone traveller in a straw hat."),
+    "footer": "A Japanese proverb: 七転び八起き, fall seven times, stand up eight.",
+}
+
+
+def build_static(sync: str | None = None) -> None:
     for p in THEMES:
         m = p["mode"]
         write(f"{m}/hero.svg", hero(p))

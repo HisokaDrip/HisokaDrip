@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """Rebuild the whole profile page from GitHub data: app and project cards,
-numbers, the contribution calendar and README.md, in a night (dark mode) and
-a day (light mode) version. The pictures that don't need data come from
-tools/theme.py.
+numbers, the contribution calendar and README.md, in a dark mode and a light
+mode version. The look comes from a theme module:
+  tools/desert.py  - ERG-7, the desert field station (default)
+  tools/theme.py   - the Japanese theme (set PROFILE_THEME=theme to use it)
 
 Runs every day in .github/workflows/profile.yml.
 """
 from __future__ import annotations
 
 import datetime as dt
+import importlib
 import json
 import os
 import ssl
@@ -21,7 +23,7 @@ from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import theme  # noqa: E402
+theme = importlib.import_module(os.environ.get("PROFILE_THEME", "desert"))
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets"
@@ -259,8 +261,7 @@ def picture(name: str, alt: str, width: str = "100%") -> str:
 
 
 def heading_html(key: str) -> str:
-    title, _, _, en = theme.HEADINGS[key]
-    return f'<h3 align="center">{picture("h-" + key, f"{title}: {en.capitalize()}")}</h3>'
+    return f'<h3 align="center">{picture("h-" + key, theme.heading_alt(key))}</h3>'
 
 
 # ---------------------------------------------------------------- main
@@ -295,9 +296,20 @@ def main() -> int:
             featured.append(r["name"])
             rest.remove(r)
 
-    theme.build_static()
+    theme.build_static(sync=dt.datetime.now(dt.timezone.utc).date().isoformat())
     alts: dict[str, str] = {}
     versions = {name: latest_version(name, token) for name, *_ in apps}
+    small = [ASSETS / "icons" / "small" / f"{name}.png" for name, *_ in apps]
+    numbers_alt = (
+        f"{total:,} contributions in the last year. Longest streak: {longest} days. Current streak: {current} days. "
+        f"{len(repos)} public repositories. {len(apps)} apps. Languages: " + ", ".join(f"{n} {pc}%" for n, pc in langs) + "."
+    )
+    stats = {
+        "total": total, "longest": longest, "current": current, "apps": len(apps), "langs": langs, "days": days,
+        "repo_langs": [lang_label(r["language"]) if r["language"] else "other" for r in repos],
+        "app_icons": [theme.icon_data(i) for i in small if i.exists()],
+        "alt": numbers_alt,
+    }
     for p in theme.THEMES:
         m = p["mode"]
         for i, (name, kind, lang, text) in enumerate(apps):
@@ -306,14 +318,9 @@ def main() -> int:
             theme.write(f"{m}/card-{name}.svg", theme.app_card(p, name, kind, lang, text, uri, versions[name], i, wide=(i == 0)))
         for i, name in enumerate(featured):
             r = by[name]
-            theme.write(f"{m}/card-{name}.svg", theme.project_card(p, name, r["description"] or name, lang_label(r["language"]), i))
-        tiles = [
-            (f"{total:,}", "", "CONTRIBUTIONS THIS YEAR", "年"),
-            (str(longest), "days", "LONGEST STREAK", "連"),
-            (str(len(repos)), "", "PUBLIC REPOS", "庫"),
-            (str(len(apps)), "", "APPS YOU CAN USE", "作"),
-        ]
-        theme.write(f"{m}/numbers.svg", theme.numbers(p, tiles, langs))
+            theme.write(f"{m}/card-{name}.svg", theme.project_card(p, name, r["description"] or name, lang_label(r["language"]), i,
+                                                                    {"pushed": r["pushed"]}))
+        theme.write(f"{m}/numbers.svg", theme.numbers_svg(p, stats))
         theme.write(f"{m}/activity.svg", theme.activity(p, days, total))
 
     for i, (name, kind, lang, text) in enumerate(apps):
@@ -324,29 +331,18 @@ def main() -> int:
         alts[name] = f"{name} ({lang_label(r['language'])}): {r['description']}"
 
     busiest = max(days, key=lambda t: t[1]) if days else ("", 0)
-    numbers_alt = (
-        f"{total:,} contributions in the last year. Longest streak: {longest} days. Current streak: {current} days. "
-        f"{len(repos)} public repositories. {len(apps)} apps. Languages: " + ", ".join(f"{n} {pc}%" for n, pc in langs) + "."
-    )
     activity_alt = (
         f"Contribution calendar for the last year: {total:,} contributions. "
         f"Busiest day: {busiest[1]} contributions on {busiest[0]}."
     )
 
-    musashi_alt = (
-        "A line from Miyamoto Musashi's The Book of Five Rings, 1645: 千日の稽古を鍛とし、万日の稽古を錬とす. "
-        "In English: a thousand days of practice to forge, ten thousand days to polish. "
-        "Shown as an ink painting of misty mountains, a brush circle around the moon or sun, and a lone traveller in a straw hat."
-    )
 
     def cards(names: list[str], width: str = "49%", link=lambda n: f"{SITE}/{n}") -> str:
         return "\n".join(f'<a href="{link(n)}">{picture("card-" + n, alts[n], width)}</a>' for n in names)
 
     lines = [
         '<p align="center">',
-        picture("hero", "Mazy (HisokaDrip): AI and ML student who builds Windows and Android apps. Kerala, India. "
-                "Freelance with BMYTech. The banner shows Mount Fuji with a pagoda, a lake and falling cherry blossoms: "
-                "at night under a full moon in dark mode, and in daytime under a red sun in light mode."),
+        picture("hero", theme.ALT["hero"]),
         "</p>",
         "",
         f'<p align="center">{picture("about", "About Mazy. " + " ".join(f"{l.title()}: {v}." for _, l, v in theme.ABOUT_ROWS))}</p>',
@@ -378,7 +374,7 @@ def main() -> int:
             lang = lang_label(r["language"])
             lines.append(f"- **[{md_escape(r['name'])}]({SITE}/{r['name']})** · {lang} · {md_escape(r['description'])}")
         lines += ["", "</details>", ""]
-    tool_alt = "Toolbox. " + " ".join(
+    tool_alt = theme.heading_alt("toolbox").split(":")[0] + ". " + " ".join(
         f"{en.title()}: {', '.join(i.replace(' · ', ' with ') for i in items)}." for _, en, items in theme.TOOLBOX
     )
     lines += [
@@ -394,9 +390,9 @@ def main() -> int:
         "",
         f'<p align="center">{picture("activity", activity_alt)}</p>',
         "",
-        f'<p align="center">{picture("musashi", musashi_alt)}</p>',
+        f'<p align="center">{picture("musashi", theme.ALT["musashi"])}</p>',
         "",
-        f'<p align="center">{picture("footer", "A Japanese proverb: 七転び八起き, fall seven times, stand up eight.")}</p>',
+        f'<p align="center">{picture("footer", theme.ALT["footer"])}</p>',
         "",
     ]
     README.write_text("\n".join(lines), encoding="utf-8")
