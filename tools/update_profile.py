@@ -269,25 +269,18 @@ def html_attr(s: str) -> str:
 
 # ---------------------------------------------------------------- README pieces
 
-def picture(name: str, alt: str, base: str = "assets", phone: bool = True, still: bool = False, width: str = "100%") -> str:
+def picture(name: str, alt: str, base: str = "assets", phone: bool = True, width: str = "100%") -> str:
     """One picture in all its versions. The browser takes the first line that fits.
 
     People can also pick a light or dark GitHub that differs from their computer.
     For them GitHub rewrites every line that says "prefers-color-scheme: light":
-    it always fits on a light GitHub, and never on a dark one. So the big light
-    picture has to be the first of those lines. The lines for people who turned
-    animations off leave out the space after the colon, which keeps them as they are.
+    it always fits on a light GitHub, and never on a dark one. That is why the big
+    light picture has to be the first of those lines.
     """
-    light, big, small, calm = "(prefers-color-scheme: light)", "(min-width: 601px)", "(max-width: 600px)", "(prefers-reduced-motion: reduce)"
-    rows = []
-    if still:
-        own = light.replace(": ", ":")
-        rows += [(f"{calm} and {big} and {own}", "light", "-still"), (f"{calm} and {own}", "light", "-phone-still"),
-                 (f"{calm} and {small}", "dark", "-phone-still"), (calm, "dark", "-still")]
+    light = "(prefers-color-scheme: light)"
+    rows = [(light, "light", "")]
     if phone:
-        rows += [(f"{big} and {light}", "light", ""), (light, "light", "-phone"), (small, "dark", "-phone")]
-    else:
-        rows += [(light, "light", "")]
+        rows = [(f"(min-width: 601px) and {light}", "light", ""), (light, "light", "-phone"), ("(max-width: 600px)", "dark", "-phone")]
     lines = "".join(f'<source media="{when}" srcset="{base}/{mode}/{name}{end}.svg">' for when, mode, end in rows)
     return f'<picture>{lines}<img src="{base}/dark/{name}.svg" width="{width}" alt="{html_attr(alt)}"></picture>'
 
@@ -376,7 +369,7 @@ def main() -> int:
     link = lambda n, inner: f'<a href="{SITE}/{n}">{inner}</a>'
     app_alt = lambda a: f"{a['name']}, {a['kind']} in {a['lang']}{', ' + a['version'] if a['version'] else ''}. {a['text']} The picture shows the real app on a giant screen standing in the desert."
     L: list[str] = []
-    L += centered(f'<a href="{FILM}">' + picture("hero", look.ALT["hero"], still=True) + "</a>")
+    L += centered(f'<a href="{FILM}">' + picture("hero", look.ALT["hero"]) + "</a>")
     L += centered("I freelance as a <b>Forward Deployed Engineer</b> with BMYTech.<br>",
                   "That means I build the software next to the people who will use it.<br>",
                   f"I have shipped {in_words(len(apps))} apps, and I rebuild hard things from scratch to learn how they work.")

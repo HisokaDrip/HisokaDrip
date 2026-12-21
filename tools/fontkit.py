@@ -66,7 +66,7 @@ def _ranges(chars: set[str]) -> str:
 
 
 def _subset_bytes(path: Path, chars: set[str]) -> bytes:
-    font = TTFont(str(path))
+    font = TTFont(str(path), recalcTimestamp=False)  # same letters in, same bytes out
     opts = Options()
     opts.flavor = "woff2"
     opts.layout_features = ["kern", "liga", "calt", "palt", "locl", "lnum", "pnum", "tnum"]

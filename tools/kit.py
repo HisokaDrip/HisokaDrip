@@ -61,6 +61,7 @@ class Doc:
         self.fonts = Fonts()
         self.defs: list[str] = []
         self.body: list[str] = []
+        self.css = ""
         self._n = 0
 
     def uid(self, base: str) -> str:
@@ -90,7 +91,7 @@ class Doc:
         d = f"<desc>{xml(desc)}</desc>" if desc else ""
         return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.w}" height="{self.h}" '
                 f'viewBox="0 0 {self.w} {self.h}" role="img" aria-label="{xml(title)}">'
-                f"<title>{xml(title)}</title>{d}{self.fonts.style()}<defs>{''.join(self.defs)}</defs>"
+                f"<title>{xml(title)}</title>{d}{self.fonts.style(self.css)}<defs>{''.join(self.defs)}</defs>"
                 f"{''.join(self.body)}</svg>\n")
 
 

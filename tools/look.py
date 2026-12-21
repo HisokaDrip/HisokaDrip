@@ -67,10 +67,17 @@ LINE = ("I go where the problem is, build the fix,", "and stay until it works.")
 FACTS = "AI & ML student  ·  AWS certified  ·  Freelance with BMYTech"
 
 
-def hero(p: dict, phone=False, still=False) -> str:
+# People who turned animations off on their computer get a still picture with a play button instead of the film.
+CALM = ".still{display:none}@media (prefers-reduced-motion:reduce){.film{display:none}.still{display:inline}}"
+
+
+def hero(p: dict, phone=False) -> str:
     w, h = (PW, 489) if phone else (W, 440)
     doc, c = Doc(w, h, p), ink(p)
-    b = [frame(doc, f"film-{tone(p)}{'-phone' if phone else ''}{'-still' if still else ''}", w, h)]
+    doc.css = CALM
+    name = f"film-{tone(p)}{'-phone' if phone else ''}"
+    size = f'width="{w}" height="{h}" preserveAspectRatio="xMidYMid slice"'
+    b = [f'<g clip-path="url(#{doc.clip(0, 0, w, h, 10)})"><image class="film" href="{pic(name)}" {size}/><image class="still" href="{pic(name + "-still")}" {size}/>']
     dark = p["mode"] == "dark"
     if dark:
         b.append(fade(doc, c["shade"], 0, 0, w * 0.62, 0, [(0, 0.5), (1, 0)], (0, 0, w * 0.62, h)) if not phone else
@@ -98,14 +105,12 @@ def hero(p: dict, phone=False, still=False) -> str:
         for i, s in enumerate(LINE):
             b.append(doc.text(x, y + 66 + i * 25, s, "sans", 500, 18, c["text"]))
         b.append(doc.text(x, h - 28, FACTS, "sans", 500, 14.5, c["dim"]))
-        if not still:
-            b.append(doc.text(w - 30, h - 28, "10.85°N  76.27°E   Kerala, India", "mono", 400, 12, c["dim"], anchor="end"))
-    if still:
-        bw = 128
-        bx, by = w - bw - (18 if phone else 30), 12 if phone else h - 54
-        b.append(f'<rect x="{bx}" y="{by}" width="{bw}" height="30" rx="15" fill="{c["text"]}"/>'
-                 f'<path d="M{bx + 17},{by + 9.5}l9.5,5.5l-9.5,5.5Z" fill="{p["inset"]}"/>'
-                 + doc.text(bx + 35, by + 19.7, "Play the film", "sans", 600, 13, p["inset"]))
+        b.append('<g class="film">' + doc.text(w - 30, h - 28, "10.85°N  76.27°E   Kerala, India", "mono", 400, 12, c["dim"], anchor="end") + "</g>")
+    bw = 128
+    bx, by = w - bw - (18 if phone else 30), 12 if phone else h - 54
+    b.append(f'<g class="still"><rect x="{bx}" y="{by}" width="{bw}" height="30" rx="15" fill="{c["text"]}"/>'
+             f'<path d="M{bx + 17},{by + 9.5}l9.5,5.5l-9.5,5.5Z" fill="{p["inset"]}"/>'
+             + doc.text(bx + 35, by + 19.7, "Play the film", "sans", 600, 13, p["inset"]) + "</g>")
     b += ["</g>", edge(doc, w, h)]
     doc.add(*b)
     return doc.render("Mazy, Forward Deployed Engineer")
@@ -540,7 +545,6 @@ def build_fixed() -> None:
         m = p["mode"]
         for suffix, phone in SIZES:
             write(f"{m}/hero{suffix}.svg", hero(p, phone))
-            write(f"{m}/hero{suffix}-still.svg", hero(p, phone, still=True))
             write(f"{m}/work{suffix}.svg", work(p, phone))
             write(f"{m}/tools{suffix}.svg", tools(p, phone))
             write(f"{m}/stone{suffix}.svg", stone(p, phone))
