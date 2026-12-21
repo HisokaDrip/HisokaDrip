@@ -1,25 +1,69 @@
-name: refresh profile page
+name: profile page
+
 on:
   schedule:
-    - cron: "30 2 * * *"
+    - cron: "37 2 * * *" # every morning in India
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["tools/**"]
+    paths: ["tools/**", "engine/**", "demos/**", "assets/render/**", ".github/workflows/profile.yml"]
+
 permissions:
   contents: write
+
+concurrency:
+  group: profile
+  cancel-in-progress: true
+
 jobs:
-  refresh:
+  page:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
-      - run: pip install --quiet fonttools brotli
-      - run: python3 tools/update_profile.py
+      - uses: actions/checkout@v5
+
+      - run: pip install --quiet fonttools brotli numpy pillow
+
+      # The dunes never change, so their height map is kept between days.
+      - uses: actions/cache@v4
+        with:
+          path: |
+            engine/build/dunes.f32
+            engine/build/streaks.f32
+          key: land-${{ hashFiles('engine/dunes.png', 'engine/terrain.py') }}
+
+      - name: Film the year and draw the page
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - run: |
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 tools/update_profile.py --out live
+
+      # Fresh pictures go to their own branch, replaced every day, so main keeps a clean history.
+      - name: Send today's pictures to the live branch
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git fetch --quiet --depth 1 origin live || true
+          # keep yesterday's picture of anything that could not be made today
+          if git rev-parse --quiet --verify FETCH_HEAD >/dev/null; then
+            git ls-tree -r --name-only FETCH_HEAD | while read -r f; do
+              [ -e "live/$f" ] || { mkdir -p "live/$(dirname "$f")"; git show "FETCH_HEAD:$f" > "live/$f"; }
+            done
+          fi
+          cd live
+          echo "Pictures for the profile page, redrawn every day by the workflow on main." > README.md
+          git init --quiet --initial-branch=live
           git config user.name "HisokaDrip"
           git config user.email "77979741+HisokaDrip@users.noreply.github.com"
-          git add -A assets README.md
-          git diff --cached --quiet || (git commit -m "refresh profile page" && git push)
+          git add -A
+          git commit --quiet -m "today's pictures"
+          git push --quiet --force "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" live
+
+      - name: Save the page text if it changed
+        run: |
+          git config user.name "HisokaDrip"
+          git config user.email "77979741+HisokaDrip@users.noreply.github.com"
+          git diff --quiet README.md && exit 0
+          git add README.md
+          git commit --quiet -m "refresh the page text"
+          git pull --quiet --rebase
+          git push --quiet

@@ -4,11 +4,11 @@ GitHub shows README pictures as images, and an image can't use fonts from the
 page or from Google. So each SVG carries its own tiny font: only the letters it
 actually uses, as base64 WOFF2 inside a <style>.
 
-tools/fonts/ holds "master" fonts: Latin + punctuation + the Japanese
-characters this theme uses. They are small and committed, so the daily GitHub
+tools/fonts/ holds "master" fonts: Latin, punctuation and the few Japanese
+characters on the stone. They are small and committed, so the daily GitHub
 Action can build pictures without downloading anything.
 
-All fonts are under the SIL Open Font License (see tools/fonts/LICENSES.txt).
+The licenses are in tools/fonts/LICENSES.txt.
 """
 from __future__ import annotations
 
@@ -22,17 +22,13 @@ from fontTools.ttLib import TTFont
 
 FONTS_DIR = Path(__file__).resolve().parent / "fonts"
 
-# CSS family name used inside the SVGs -> (master key, weight)
+# CSS family name used inside the SVGs -> font file
 FAMILIES = {
-    "serif": "cormorant",   # English display: titles, the name
-    "mincho": "shippori",   # Japanese display
-    "brush": "yuji",        # calligraphy accents and seals
-    "sans": "inter",        # body text
-    "kana": "zenkaku",      # small Japanese labels
-    "mono": "jetbrains",    # small technical labels
-    "display": "michroma",  # desert theme: big wide titles
-    "wide": "syncopate",    # desert theme: small wide labels
-    "grotesk": "spacegrotesk",  # desert theme: card titles
+    "display": "michroma",      # big wide titles
+    "wide": "syncopate",        # the line under the name
+    "grotesk": "spacegrotesk",  # card titles
+    "sans": "inter",            # everything you read
+    "mono": "jetbrains",        # code and small labels
 }
 
 
@@ -158,19 +154,10 @@ def build_masters(src_root: Path, japanese: str) -> None:
 
     fs = src_root / "node_modules" / "@fontsource"
     sources = {
-        ("cormorant", 500): sorted(glob.glob(str(fs / "cormorant-garamond/files/cormorant-garamond-latin*-500-normal.woff2"))),
-        ("cormorant", 600): sorted(glob.glob(str(fs / "cormorant-garamond/files/cormorant-garamond-latin*-600-normal.woff2"))),
-        ("cormorant", 700): sorted(glob.glob(str(fs / "cormorant-garamond/files/cormorant-garamond-latin*-700-normal.woff2"))),
-        ("shippori", 500): sorted(glob.glob(str(fs / "shippori-mincho-b1/files/shippori-mincho-b1-*-500-normal.woff2"))),
-        ("shippori", 700): sorted(glob.glob(str(fs / "shippori-mincho-b1/files/shippori-mincho-b1-*-700-normal.woff2"))),
         ("shippori", 800): sorted(glob.glob(str(fs / "shippori-mincho-b1/files/shippori-mincho-b1-*-800-normal.woff2"))),
-        ("yuji", 400): sorted(glob.glob(str(fs / "yuji-syuku/files/yuji-syuku-*-400-normal.woff2"))),
-        ("zenkaku", 500): sorted(glob.glob(str(fs / "zen-kaku-gothic-new/files/zen-kaku-gothic-new-*-500-normal.woff2"))),
-        ("zenkaku", 700): sorted(glob.glob(str(fs / "zen-kaku-gothic-new/files/zen-kaku-gothic-new-*-700-normal.woff2"))),
         ("jetbrains", 400): sorted(glob.glob(str(fs / "jetbrains-mono/files/jetbrains-mono-latin*-400-normal.woff2"))),
         ("jetbrains", 500): sorted(glob.glob(str(fs / "jetbrains-mono/files/jetbrains-mono-latin*-500-normal.woff2"))),
         ("michroma", 400): sorted(glob.glob(str(fs / "michroma/files/michroma-latin*-400-normal.woff2"))),
-        ("syncopate", 400): sorted(glob.glob(str(fs / "syncopate/files/syncopate-latin*-400-normal.woff2"))),
         ("syncopate", 700): sorted(glob.glob(str(fs / "syncopate/files/syncopate-latin*-700-normal.woff2"))),
         ("spacegrotesk", 500): sorted(glob.glob(str(fs / "space-grotesk/files/space-grotesk-latin*-500-normal.woff2"))),
         ("spacegrotesk", 600): sorted(glob.glob(str(fs / "space-grotesk/files/space-grotesk-latin*-600-normal.woff2"))),

@@ -1,18 +1,21 @@
-#!/usr/bin/env python3
-"""Rebuild the whole profile page from GitHub data: app and project cards,
-numbers, the contribution calendar and README.md, in a dark mode and a light
-mode version. The look comes from a theme module:
-  tools/desert.py  - ERG-7, the desert field station (default)
-  tools/theme.py   - the Japanese theme (set PROFILE_THEME=theme to use it)
+"""Rebuild the profile page from GitHub data.
+
+  python3 tools/update_profile.py --out live
+
+Pictures that depend on GitHub data (the year, languages, the app and project
+cards) are written to the --out folder; the workflow sends that folder to the
+"live" branch, so the daily refresh never adds commits to main. README.md is
+rewritten only when a project or release changes, or once a week for the numbers.
 
 Runs every day in .github/workflows/profile.yml.
 """
 from __future__ import annotations
 
+import argparse
 import datetime as dt
-import importlib
 import json
 import os
+import re
 import ssl
 import subprocess
 import sys
@@ -23,30 +26,46 @@ from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-theme = importlib.import_module(os.environ.get("PROFILE_THEME", "desert"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "engine"))
+import kit  # noqa: E402
+import look  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-ASSETS = ROOT / "assets"
 README = ROOT / "README.md"
 OWNER = "HisokaDrip"
 SITE = f"https://github.com/{OWNER}"
+LIVE = f"https://raw.githubusercontent.com/{OWNER}/{OWNER}/live"
+FILM = f"https://raw.githubusercontent.com/{OWNER}/{OWNER}/main/assets/render/film-dusk.avif"
 
-# Apps people can download and use. The first one gets the wide card.
+# Apps people can install, in the order they are shown. The first one gets the big picture.
 APPS = [
     ("SpaceGoat", "Windows app", "Go",
-     "See what is filling your disk, then clean it up: a storage map, a junk cleaner, a duplicate finder and a biggest-files list. One small .exe."),
+     "See what is filling your disk, then clean it up: a storage map, a junk cleaner, a duplicate finder and a biggest-files list."),
     ("SpaceGoat-Mobile", "Android app", "Kotlin",
-     "The same for your phone: a storage map, junk, copies, and how much space each app uses."),
+     "The same idea for your phone: a storage map, junk, copies, and how much space each app really uses."),
     ("Gobble", "Windows app", "Go",
-     "Extract big .zip and .rar files without needing double the space: it frees the archive as it goes."),
+     "Extract big .zip and .rar files without needing double the space. It frees the archive as it goes."),
     ("RigTune", "Windows app", "C#",
      "A PC optimizer that shows every change before it happens, and can undo what it changed."),
     ("OptiToggle", "Windows app", "C#",
      "Windows 11 performance tweaks that adapt to your hardware, with one-click rollback."),
 ]
 
-# Projects shown as cards, in this order. Everything else goes in the list below them.
-FEATURED = ["tiny-sql-engine", "ndgrad", "raft-kv-simulator", "git-from-scratch", "taintline", "cdcl-sat-solver"]
+# From-scratch projects with a recorded run in demos/, and what the reader is looking at.
+PROJECTS = {
+    "ndgrad": ("An autograd engine and a small GPT in plain NumPy. Here it learns to write.",
+               "A real training run: the error falls from 4.36 to 0.12 while its writing turns from noise into full English sentences."),
+    "raft-kv-simulator": ("Raft consensus that I crash on purpose. Leaders fall, the rest elect a new one.",
+                          "A real run with five servers: they elect leaders, crash, get cut off from each other and recover, while every saved entry stays in order."),
+    "cdcl-sat-solver": ("A SAT solver that learns from every mistake. Here it cracks a famously hard sudoku.",
+                        "A real run: the solver takes 52 wrong turns on the grid, never repeats one, and has the answer in 22 milliseconds."),
+    "tiny-sql-engine": ("A SQL database engine in pure Python, answering a real query over 22,300 rows.",
+                        "A real query plan: 20,000 orders, 2,000 customers and 300 products flow through two joins into units sold per category in Kochi. Games lead with 1,175."),
+    "git-from-scratch": ("Git's storage, rebuilt byte for byte. Real git reads it and finds no errors.",
+                         "A real session: two commits are stored as objects, the unchanged README is stored once, and real git checks the result and agrees."),
+    "taintline": ("Follows untrusted input through Python code to the place where it does harm.",
+                  "A real finding: a value from a web request is followed through seven lines in two files until it reaches a shell, and is flagged as command injection."),
+}
 
 # Never listed on the page.
 HIDDEN = {OWNER, "Trial", "Torrent-Client", "Wd-Push", "Html-Portfolio", "NeonPulseSite", "Smart-Attendance-System",
@@ -151,9 +170,7 @@ def latest_version(name: str, token: str) -> str | None:
 
 
 def calendar_from_page() -> tuple[int, list[tuple[str, int]]]:
-    """Backup: read the public contribution graph that GitHub shows on the profile."""
-    import re
-
+    """Read the public contribution graph that GitHub shows on the profile."""
     req = urllib.request.Request(f"https://github.com/users/{OWNER}/contributions", headers={"User-Agent": "HisokaDrip-profile"})
     with urllib.request.urlopen(req, timeout=30, context=ssl.create_default_context()) as r:
         page = r.read().decode()
@@ -250,23 +267,68 @@ def html_attr(s: str) -> str:
     return s.replace("&", "&amp;").replace('"', "&quot;").replace("<", "&lt;").replace(">", "&gt;")
 
 
-def picture(name: str, alt: str, width: str = "100%") -> str:
-    return (
-        "<picture>"
-        f'<source media="(prefers-color-scheme: dark)" srcset="assets/dark/{name}.svg">'
-        f'<source media="(prefers-color-scheme: light)" srcset="assets/light/{name}.svg">'
-        f'<img src="assets/dark/{name}.svg" width="{width}" alt="{html_attr(alt)}">'
-        "</picture>"
-    )
+# ---------------------------------------------------------------- README pieces
+
+def picture(name: str, alt: str, base: str = "assets", phone: bool = True, still: bool = False, width: str = "100%") -> str:
+    """One picture in all its versions. The browser takes the first line that fits.
+
+    People can also pick a light or dark GitHub that differs from their computer.
+    For them GitHub rewrites every line that says "prefers-color-scheme: light":
+    it always fits on a light GitHub, and never on a dark one. So the big light
+    picture has to be the first of those lines. The lines for people who turned
+    animations off leave out the space after the colon, which keeps them as they are.
+    """
+    light, big, small, calm = "(prefers-color-scheme: light)", "(min-width: 601px)", "(max-width: 600px)", "(prefers-reduced-motion: reduce)"
+    rows = []
+    if still:
+        own = light.replace(": ", ":")
+        rows += [(f"{calm} and {big} and {own}", "light", "-still"), (f"{calm} and {own}", "light", "-phone-still"),
+                 (f"{calm} and {small}", "dark", "-phone-still"), (calm, "dark", "-still")]
+    if phone:
+        rows += [(f"{big} and {light}", "light", ""), (light, "light", "-phone"), (small, "dark", "-phone")]
+    else:
+        rows += [(light, "light", "")]
+    lines = "".join(f'<source media="{when}" srcset="{base}/{mode}/{name}{end}.svg">' for when, mode, end in rows)
+    return f'<picture>{lines}<img src="{base}/dark/{name}.svg" width="{width}" alt="{html_attr(alt)}"></picture>'
 
 
-def heading_html(key: str) -> str:
-    return f'<h3 align="center">{picture("h-" + key, theme.heading_alt(key))}</h3>'
+def heading(key: str, anchor: str) -> list[str]:
+    pic = picture("h-" + key, look.heading_alt(key))
+    return [f'<h3 align="center" id="{anchor}"><a href="#{anchor}">{pic}</a></h3>', ""]
 
 
-# ---------------------------------------------------------------- main
+def centered(*rows: str) -> list[str]:
+    return ['<p align="center">', *rows, "</p>", ""]
+
+
+def by_month(days) -> list[tuple[str, int]]:
+    out: dict[str, int] = {}
+    for d, c in days:
+        out[d[:7]] = out.get(d[:7], 0) + c
+    return [(dt.date.fromisoformat(m + "-01").strftime("%B %Y"), c) for m, c in out.items() if c]
+
+
+def in_words(n: int) -> str:
+    return ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine")[n] if n < 10 else str(n)
+
+
+def film_year(days, out: Path) -> dict | None:
+    """Film the year with the engine. If anything goes wrong, the page keeps the last good pictures."""
+    try:
+        import year
+        return year.film(days, kit.RENDER_LIVE)
+    except Exception as e:  # noqa: BLE001
+        print(f"the year could not be filmed today: {e!r}", file=sys.stderr)
+        return None
+
 
 def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default="live", help="folder for the pictures that change")
+    ap.add_argument("--fixed", action="store_true", help="also rebuild the pictures that never change")
+    ap.add_argument("--readme", action="store_true", help="write README.md even if only the numbers moved")
+    args = ap.parse_args()
+    out = Path(args.out).resolve()
     token = _token()
     if not token:
         print("no GitHub token", file=sys.stderr)
@@ -277,133 +339,92 @@ def main() -> int:
         return 1
     by = {r["name"]: r for r in repos}
     total, days = calendar(token)
-    longest, current = streaks(days)
-    lang_totals = languages([r["name"] for r in repos], token)
-    langs = lang_shares(lang_totals)
+    longest, _ = streaks(days)
+    langs = lang_shares(languages([r["name"] for r in repos], token))
+    peak_day, peak = max(days, key=lambda t: (t[1], t[0]))
+    pd = dt.date.fromisoformat(peak_day)
+    today = dt.datetime.now(dt.timezone.utc).date()
 
-    apps = [a for a in APPS if a[0] in by]
-    featured = [n for n in FEATURED if n in by]
-    app_names = {a[0] for a in apps}
-    rest = [
-        r for r in repos
-        if r["name"] not in app_names and r["name"] not in featured and r["name"] not in HIDDEN and r["description"]
-    ]
-    # fill up the cards if a featured repo disappeared
-    for r in rest[:]:
-        if len(featured) >= 6:
-            break
-        if r["language"] == "Python":
-            featured.append(r["name"])
-            rest.remove(r)
+    apps = [dict(name=n, kind=k, lang=l, text=t, version=latest_version(n, token)) for n, k, l, t in APPS if n in by]
+    projects = [n for n in PROJECTS if n in by]
+    shown = {a["name"] for a in apps} | set(projects) | HIDDEN
+    rest = [r for r in repos if r["name"] not in shown and r["description"]]
 
-    theme.build_static(sync=dt.datetime.now(dt.timezone.utc).date().isoformat())
-    alts: dict[str, str] = {}
-    versions = {name: latest_version(name, token) for name, *_ in apps}
-    small = [ASSETS / "icons" / "small" / f"{name}.png" for name, *_ in apps]
-    numbers_alt = (
-        f"{total:,} contributions in the last year. Longest streak: {longest} days. Current streak: {current} days. "
-        f"{len(repos)} public repositories. {len(apps)} apps. Languages: " + ", ".join(f"{n} {pc}%" for n, pc in langs) + "."
-    )
-    stats = {
-        "total": total, "longest": longest, "current": current, "apps": len(apps), "langs": langs, "days": days,
-        "repo_langs": [lang_label(r["language"]) if r["language"] else "other" for r in repos],
-        "app_icons": [theme.icon_data(i) for i in small if i.exists()],
-        "alt": numbers_alt,
-    }
-    for p in theme.THEMES:
+    # ---- pictures
+    if args.fixed:
+        look.build_fixed()
+    marks = film_year(days, out)
+    stats = dict(total=total, longest=longest, repos=len(repos), apps=len(apps), peak=f"{peak} on {pd.day} {kit.MONTHS[pd.month - 1]}", marks=marks)
+
+    def save(mode: str, name: str, svg: str) -> None:
+        (out / mode).mkdir(parents=True, exist_ok=True)
+        (out / mode / f"{name}.svg").write_text(svg, encoding="utf-8")
+
+    for p in kit.THEMES:
         m = p["mode"]
-        for i, (name, kind, lang, text) in enumerate(apps):
-            icon = ASSETS / "icons" / f"{name}.png"
-            uri = theme.icon_data(icon) if icon.exists() else None
-            theme.write(f"{m}/card-{name}.svg", theme.app_card(p, name, kind, lang, text, uri, versions[name], i, wide=(i == 0)))
-        for i, name in enumerate(featured):
-            r = by[name]
-            theme.write(f"{m}/card-{name}.svg", theme.project_card(p, name, r["description"] or name, lang_label(r["language"]), i,
-                                                                    {"pushed": r["pushed"]}))
-        theme.write(f"{m}/numbers.svg", theme.numbers_svg(p, stats))
-        theme.write(f"{m}/activity.svg", theme.activity(p, days, total))
+        for end, phone in look.SIZES:
+            if marks:
+                save(m, f"year{end}", look.year(p, stats, phone))
+            save(m, f"languages{end}", look.languages(p, langs, phone))
+            save(m, f"app-{apps[0]['name']}{end}", look.app_wide(p, apps[0], phone))
+        for a in apps[1:]:
+            save(m, f"app-{a['name']}", look.app_card(p, a))
+        for n in projects:
+            save(m, f"project-{n}", look.project_card(p, n, PROJECTS[n][0], lang_label(by[n]["language"]), by[n]["pushed"]))
 
-    for i, (name, kind, lang, text) in enumerate(apps):
-        v = f", version {versions[name]}" if versions[name] else ""
-        alts[name] = f"{name}: {kind} in {lang}{v}. {text}"
-    for name in featured:
-        r = by[name]
-        alts[name] = f"{name} ({lang_label(r['language'])}): {r['description']}"
-
-    busiest = max(days, key=lambda t: t[1]) if days else ("", 0)
-    activity_alt = (
-        f"Contribution calendar for the last year: {total:,} contributions. "
-        f"Busiest day: {busiest[1]} contributions on {busiest[0]}."
-    )
-
-
-    def cards(names: list[str], width: str = "49%", link=lambda n: f"{SITE}/{n}") -> str:
-        return "\n".join(f'<a href="{link(n)}">{picture("card-" + n, alts[n], width)}</a>' for n in names)
-
-    lines = [
-        '<p align="center">',
-        picture("hero", theme.ALT["hero"]),
-        "</p>",
-        "",
-        f'<p align="center">{picture("about", "About Mazy. " + " ".join(f"{l.title()}: {v}." for _, l, v in theme.ABOUT_ROWS))}</p>',
-        "",
-        heading_html("apps"),
-        "",
-        '<p align="center">',
-        cards([apps[0][0]], "100%"),
-        "</p>",
-        '<p align="center">',
-        cards([a[0] for a in apps[1:]]),
-        "</p>",
-        "",
-        heading_html("projects"),
-        "",
-        '<p align="center">',
-        cards(featured),
-        "</p>",
-        "",
-    ]
+    # ---- words
+    link = lambda n, inner: f'<a href="{SITE}/{n}">{inner}</a>'
+    app_alt = lambda a: f"{a['name']}, {a['kind']} in {a['lang']}{', ' + a['version'] if a['version'] else ''}. {a['text']} The picture shows the real app on a giant screen standing in the desert."
+    L: list[str] = []
+    L += centered(f'<a href="{FILM}">' + picture("hero", look.ALT["hero"], still=True) + "</a>")
+    L += centered("I freelance as a <b>Forward Deployed Engineer</b> with BMYTech.<br>",
+                  "That means I build the software next to the people who will use it.<br>",
+                  f"I have shipped {in_words(len(apps))} apps, and I rebuild hard things from scratch to learn how they work.")
+    places = [("how-i-work", "How I work"), ("apps", "Apps"), ("from-scratch", "From scratch"), ("toolkit", "Toolkit"), ("the-year", "The year"), ("plain-text", "Plain text")]
+    L += centered("&nbsp;&nbsp;·&nbsp;\n".join(f'<a href="#{a}">{t.replace(" ", "&nbsp;")}</a>' for a, t in places))
+    L += heading("work", "how-i-work") + centered(picture("work", look.work_alt()))
+    L += heading("apps", "apps")
+    L += centered(link(apps[0]["name"], picture("app-" + apps[0]["name"], app_alt(apps[0]), LIVE)))
+    L += centered(*[link(a["name"], picture("app-" + a["name"], app_alt(a), LIVE, phone=False, width="412")) for a in apps[1:]])
+    L += heading("projects", "from-scratch")
+    L += centered(*[link(n, picture("project-" + n, f"{n}. {PROJECTS[n][0]} {PROJECTS[n][1]}", LIVE, phone=False, width="412")) for n in projects])
     if rest:
-        lines += [
-            "<details>",
-            f"<summary><b>More projects ({len(rest)})</b></summary>",
-            "<br>",
-            "",
-        ]
-        for r in rest:
-            lang = lang_label(r["language"])
-            lines.append(f"- **[{md_escape(r['name'])}]({SITE}/{r['name']})** · {lang} · {md_escape(r['description'])}")
-        lines += ["", "</details>", ""]
-    tool_alt = theme.heading_alt("toolbox").split(":")[0] + ". " + " ".join(
-        f"{en.title()}: {', '.join(i.replace(' · ', ' with ') for i in items)}." for _, en, items in theme.TOOLBOX
-    )
-    lines += [
-        heading_html("toolbox"),
-        "",
-        f'<p align="center">{picture("toolbox", tool_alt)}</p>',
-        "",
-        heading_html("numbers"),
-        "",
-        f'<p align="center">{picture("numbers", numbers_alt)}</p>',
-        "",
-        heading_html("activity"),
-        "",
-        f'<p align="center">{picture("activity", activity_alt)}</p>',
-        "",
-        f'<p align="center">{picture("musashi", theme.ALT["musashi"])}</p>',
-        "",
-        f'<p align="center">{picture("footer", theme.ALT["footer"])}</p>',
-        "",
-    ]
-    README.write_text("\n".join(lines), encoding="utf-8")
+        L += ["<details>", f"<summary><b>{len(rest)} more projects</b></summary>", "<br>", ""]
+        L += [f"- **[{md_escape(r['name'])}]({SITE}/{r['name']})** · {lang_label(r['language'])} · {md_escape(r['description'])}" for r in rest]
+        L += ["", "</details>", ""]
+    L += heading("tools", "toolkit") + centered(picture("tools", look.tools_alt()))
+    L += heading("year", "the-year")
+    L += centered(picture("year", "The last 12 months as a desert at sunset. Every day with commits is a pile of sand, taller on busier days. "
+                                  "The picture is redrawn every day; the numbers are in the plain text version below.", LIVE))
+    L += centered(picture("languages", "Languages across my public repos. The shares are in the plain text version below.", LIVE))
+    L += centered(picture("stone", look.ALT["stone"]))
+    L += centered(f'<a href="{SITE}/{OWNER}/tree/main/engine">' + picture("footer", look.ALT["footer"]) + "</a>")
 
-    keep = {f"card-{n}.svg" for n in [a[0] for a in apps] + featured}
-    for m in ("dark", "light"):
-        for path in (ASSETS / m).glob("card-*.svg"):
-            if path.name not in keep:
-                path.unlink()
-    print(f"repos={len(repos)} apps={len(apps)} featured={len(featured)} more={len(rest)} "
-          f"contributions={total} longest={longest} current={current} langs={langs}")
+    # ---- the same page for screen readers and search
+    months = by_month(days)
+    L += ['<details id="plain-text">', "<summary><b>Read this page as plain text</b></summary>", "", "#### Mazy, Forward Deployed Engineer", "",
+          "I go where the problem is, build the fix, and stay until it works. I freelance with BMYTech, "
+          "building the software next to the people who will use it.", "",
+          "- B.Tech in Computer Science (AI & ML), class of 2027", "- AWS Certified Solutions Architect – Associate", "- Kerala, India", "",
+          "#### How I work", ""]
+    L += [f"{i + 1}. **{t}.** {s}" for i, (t, s) in enumerate(look.STEPS)]
+    L += ["", "#### Apps you can download", ""]
+    L += [f"- **[{a['name']}]({SITE}/{a['name']})** · {a['kind']}, {a['lang']}{', ' + a['version'] if a['version'] else ''} · {a['text']}" for a in apps]
+    L += ["", "#### Built from scratch", ""]
+    L += [f"- **[{n}]({SITE}/{n})** · {PROJECTS[n][0]} {PROJECTS[n][1]}" for n in projects]
+    L += ["", "#### Toolkit", ""] + [f"- {t}: {', '.join(i)}" for t, i in look.TOOLS]
+    L += ["", "#### The last 12 months", "", "<!-- numbers -->",
+          f"As of {today.day} {today:%B %Y}: {total:,} contributions, {len(repos)} public repos, {len(apps)} apps. "
+          f"Longest run of days in a row: {longest}. Busiest day: {pd.day} {pd:%B %Y}, with {peak}.", "",
+          "By month: " + ", ".join(f"{m} {c}" for m, c in months) + ".", "",
+          "Languages: " + ", ".join(f"{n} {v}%" for n, v in langs) + ".", "<!-- /numbers -->", "", "</details>", ""]
+    new = "\n".join(L)
+    old = README.read_text(encoding="utf-8") if README.exists() else ""
+    still = lambda s: re.sub(r"<!-- numbers -->.*?<!-- /numbers -->", "", s, flags=re.S)
+    if args.readme or still(new) != still(old) or (today.weekday() == 0 and new != old):
+        README.write_text(new, encoding="utf-8")
+        print("README.md written")
+    print(f"repos={len(repos)} apps={len(apps)} projects={len(projects)} more={len(rest)} contributions={total} longest={longest} year={'filmed' if marks else 'kept'} langs={langs}")
     return 0
 
 

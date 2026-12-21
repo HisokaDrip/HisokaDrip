@@ -1,34 +1,54 @@
 <p align="center">
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/hero.svg"><source media="(prefers-color-scheme: light)" srcset="assets/light/hero.svg"><img src="assets/dark/hero.svg" width="100%" alt="Mazy (HisokaDrip): AI and ML student who builds Windows and Android apps. Kerala, India. Freelance with BMYTech. The banner is a desert world called ERG-7, drawn like a sci-fi control screen: wind-carved dunes with sand blowing off the crests, a giant ringed planet in the sky, and a small field station with a radio mast that sends out signals. At dusk in dark mode, and under a white midday sun in light mode."></picture>
+<a href="https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/main/assets/render/film-dusk.avif"><picture><source media="(prefers-reduced-motion: reduce) and (min-width: 601px) and (prefers-color-scheme:light)" srcset="assets/light/hero-still.svg"><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme:light)" srcset="assets/light/hero-phone-still.svg"><source media="(prefers-reduced-motion: reduce) and (max-width: 600px)" srcset="assets/dark/hero-phone-still.svg"><source media="(prefers-reduced-motion: reduce)" srcset="assets/dark/hero-still.svg"><source media="(min-width: 601px) and (prefers-color-scheme: light)" srcset="assets/light/hero.svg"><source media="(prefers-color-scheme: light)" srcset="assets/light/hero-phone.svg"><source media="(max-width: 600px)" srcset="assets/dark/hero-phone.svg"><img src="assets/dark/hero.svg" width="100%" alt="Mazy, Forward Deployed Engineer. I go where the problem is, build the fix, and stay until it works. AI and ML student, AWS certified, freelance with BMYTech, Kerala, India. The picture is a 3D film: a six-wheeled rover drives across sand dunes toward a giant planet with rings, at dusk in dark mode and in daylight in light mode."></picture></a>
 </p>
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/about.svg"><source media="(prefers-color-scheme: light)" srcset="assets/light/about.svg"><img src="assets/dark/about.svg" width="100%" alt="About Mazy. Name: Mazy · @HisokaDrip. Study: B.Tech CSE (AI &amp; ML) · class of 2027. Based: Kerala, India. Builds: Windows &amp; Android apps, AI tools. Focus: Learning by building things from scratch. Certified: AWS Solutions Architect – Associate. Work: Freelance with BMYTech."></picture></p>
-
-<h3 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/h-apps.svg"><source media="(prefers-color-scheme: light)" srcset="assets/light/h-apps.svg"><img src="assets/dark/h-apps.svg" width="100%" alt="Apps: download and use"></picture></h3>
-
 <p align="center">
-<a href="https://github.com/HisokaDrip/SpaceGoat"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/card-SpaceGoat.svg"><source media="(prefers-color-scheme: light)" srcset="assets/light/card-SpaceGoat.svg"><img src="assets/dark/card-SpaceGoat.svg" width="100%" alt="SpaceGoat: Windows app in Go, version v1.3.1. See what is filling your disk, then clean it up: a storage map, a junk cleaner, a duplicate finder and a biggest-files list. One small .exe."></picture></a>
-</p>
-<p align="center">
-<a href="https://github.com/HisokaDrip/SpaceGoat-Mobile"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/card-SpaceGoat-Mobile.svg"><source media="(prefers-color-scheme: light)" srcset="assets/light/card-SpaceGoat-Mobile.svg"><img src="assets/dark/card-SpaceGoat-Mobile.svg" width="49%" alt="SpaceGoat-Mobile: Android app in Kotlin, version v1.3.0. The same for your phone: a storage map, junk, copies, and how much space each app uses."></picture></a>
-<a href="https://github.com/HisokaDrip/Gobble"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/card-Gobble.svg"><source media="(prefers-color-scheme: light)" srcset="assets/light/card-Gobble.svg"><img src="assets/dark/card-Gobble.svg" width="49%" alt="Gobble: Windows app in Go, version v1.1.1. Extract big .zip and .rar files without needing double the space: it frees the archive as it goes."></picture></a>
-<a href="https://github.com/HisokaDrip/RigTune"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/card-RigTune.svg"><source media="(prefers-color-scheme: light)" srcset="assets/light/card-RigTune.svg"><img src="assets/dark/card-RigTune.svg" width="49%" alt="RigTune: Windows app in C#, version v1.0. A PC optimizer that shows every change before it happens, and can undo what it changed."></picture></a>
-<a href="https://github.com/HisokaDrip/OptiToggle"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/card-OptiToggle.svg"><source media="(prefers-color-scheme: light)" srcset="assets/light/card-OptiToggle.svg"><img src="assets/dark/card-OptiToggle.svg" width="49%" alt="OptiToggle: Windows app in C#, version v2.5.1. Windows 11 performance tweaks that adapt to your hardware, with one-click rollback."></picture></a>
+I freelance as a <b>Forward Deployed Engineer</b> with BMYTech.<br>
+That means I build the software next to the people who will use it.<br>
+I have shipped five apps, and I rebuild hard things from scratch to learn how they work.
 </p>
 
-<h3 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/h-projects.svg"><source media="(prefers-color-scheme: light)" srcset="assets/light/h-projects.svg"><img src="assets/dark/h-projects.svg" width="100%" alt="Projects: built from scratch"></picture></h3>
+<p align="center">
+<a href="#how-i-work">How&nbsp;I&nbsp;work</a>&nbsp;&nbsp;·&nbsp;
+<a href="#apps">Apps</a>&nbsp;&nbsp;·&nbsp;
+<a href="#from-scratch">From&nbsp;scratch</a>&nbsp;&nbsp;·&nbsp;
+<a href="#toolkit">Toolkit</a>&nbsp;&nbsp;·&nbsp;
+<a href="#the-year">The&nbsp;year</a>&nbsp;&nbsp;·&nbsp;
+<a href="#plain-text">Plain&nbsp;text</a>
+</p>
+
+<h3 align="center" id="how-i-work"><a href="#how-i-work"><picture><source media="(min-width: 601px) and (prefers-color-scheme: light)" srcset="assets/light/h-work.svg"><source media="(prefers-color-scheme: light)" srcset="assets/light/h-work-phone.svg"><source media="(max-width: 600px)" srcset="assets/dark/h-work-phone.svg"><img src="assets/dark/h-work.svg" width="100%" alt="How I work: four steps, the same every time"></picture></a></h3>
 
 <p align="center">
-<a href="https://github.com/HisokaDrip/tiny-sql-engine"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/card-tiny-sql-engine.svg"><source media="(prefers-color-scheme: light)" srcset="assets/light/card-tiny-sql-engine.svg"><img src="assets/dark/card-tiny-sql-engine.svg" width="49%" alt="tiny-sql-engine (Python): A SQL engine in pure Python: Pratt parser, predicate pushdown, hash joins, Volcano operators, EXPLAIN ANALYZE, and a fuzzer that diffs 10k random queries against sqlite3"></picture></a>
-<a href="https://github.com/HisokaDrip/ndgrad"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/card-ndgrad.svg"><source media="(prefers-color-scheme: light)" srcset="assets/light/card-ndgrad.svg"><img src="assets/dark/card-ndgrad.svg" width="49%" alt="ndgrad (Python): A reverse-mode autograd engine in pure NumPy, and a char-level GPT trained with it (no torch)"></picture></a>
-<a href="https://github.com/HisokaDrip/raft-kv-simulator"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/card-raft-kv-simulator.svg"><source media="(prefers-color-scheme: light)" srcset="assets/light/card-raft-kv-simulator.svg"><img src="assets/dark/card-raft-kv-simulator.svg" width="49%" alt="raft-kv-simulator (Python): Raft consensus in pure Python on a deterministic simulated network: elections, log replication, crash/partition chaos, exactly-once KV clients, and a live safety checker"></picture></a>
-<a href="https://github.com/HisokaDrip/git-from-scratch"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/card-git-from-scratch.svg"><source media="(prefers-color-scheme: light)" srcset="assets/light/card-git-from-scratch.svg"><img src="assets/dark/card-git-from-scratch.svg" width="49%" alt="git-from-scratch (Python): git's storage layer from scratch in pure Python: loose objects, packfiles with ofs/ref deltas, index v2, Myers diff. Byte-compatible with real git, cross-checked on psf/requests"></picture></a>
-<a href="https://github.com/HisokaDrip/taintline"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/card-taintline.svg"><source media="(prefers-color-scheme: light)" srcset="assets/light/card-taintline.svg"><img src="assets/dark/card-taintline.svg" width="49%" alt="taintline (Python): Interprocedural taint analysis for Python from scratch: flow-sensitive AST interpretation, function summaries solved to a fixpoint, per-sink sanitizers, cross-module traces, SARIF output"></picture></a>
-<a href="https://github.com/HisokaDrip/cdcl-sat-solver"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/card-cdcl-sat-solver.svg"><source media="(prefers-color-scheme: light)" srcset="assets/light/card-cdcl-sat-solver.svg"><img src="assets/dark/card-cdcl-sat-solver.svg" width="49%" alt="cdcl-sat-solver (Python): A CDCL SAT solver in pure Python: watched literals, 1-UIP learning, VSIDS, Luby restarts; solves the 'hardest' sudoku in 30ms"></picture></a>
+<picture><source media="(min-width: 601px) and (prefers-color-scheme: light)" srcset="assets/light/work.svg"><source media="(prefers-color-scheme: light)" srcset="assets/light/work-phone.svg"><source media="(max-width: 600px)" srcset="assets/dark/work-phone.svg"><img src="assets/dark/work.svg" width="100%" alt="How I work, in four steps. 1, Land: Sit with the people who have the problem and watch the real work. 2, Find: Pick out the one thing that costs them the most time. 3, Build: Put a small working version in their hands, fast. 4, Stay: Fix it, teach it and improve it until it runs without me."></picture>
+</p>
+
+<h3 align="center" id="apps"><a href="#apps"><picture><source media="(min-width: 601px) and (prefers-color-scheme: light)" srcset="assets/light/h-apps.svg"><source media="(prefers-color-scheme: light)" srcset="assets/light/h-apps-phone.svg"><source media="(max-width: 600px)" srcset="assets/dark/h-apps-phone.svg"><img src="assets/dark/h-apps.svg" width="100%" alt="Apps: free to download, with the source"></picture></a></h3>
+
+<p align="center">
+<a href="https://github.com/HisokaDrip/SpaceGoat"><picture><source media="(min-width: 601px) and (prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/live/light/app-SpaceGoat.svg"><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/live/light/app-SpaceGoat-phone.svg"><source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/live/dark/app-SpaceGoat-phone.svg"><img src="https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/live/dark/app-SpaceGoat.svg" width="100%" alt="SpaceGoat, Windows app in Go, v1.3.1. See what is filling your disk, then clean it up: a storage map, a junk cleaner, a duplicate finder and a biggest-files list. The picture shows the real app on a giant screen standing in the desert."></picture></a>
+</p>
+
+<p align="center">
+<a href="https://github.com/HisokaDrip/SpaceGoat-Mobile"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/live/light/app-SpaceGoat-Mobile.svg"><img src="https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/live/dark/app-SpaceGoat-Mobile.svg" width="412" alt="SpaceGoat-Mobile, Android app in Kotlin, v1.3.0. The same idea for your phone: a storage map, junk, copies, and how much space each app really uses. The picture shows the real app on a giant screen standing in the desert."></picture></a>
+<a href="https://github.com/HisokaDrip/Gobble"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/live/light/app-Gobble.svg"><img src="https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/live/dark/app-Gobble.svg" width="412" alt="Gobble, Windows app in Go, v1.1.1. Extract big .zip and .rar files without needing double the space. It frees the archive as it goes. The picture shows the real app on a giant screen standing in the desert."></picture></a>
+<a href="https://github.com/HisokaDrip/RigTune"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/live/light/app-RigTune.svg"><img src="https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/live/dark/app-RigTune.svg" width="412" alt="RigTune, Windows app in C#, v1.0. A PC optimizer that shows every change before it happens, and can undo what it changed. The picture shows the real app on a giant screen standing in the desert."></picture></a>
+<a href="https://github.com/HisokaDrip/OptiToggle"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/live/light/app-OptiToggle.svg"><img src="https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/live/dark/app-OptiToggle.svg" width="412" alt="OptiToggle, Windows app in C#, v2.5.1. Windows 11 performance tweaks that adapt to your hardware, with one-click rollback. The picture shows the real app on a giant screen standing in the desert."></picture></a>
+</p>
+
+<h3 align="center" id="from-scratch"><a href="#from-scratch"><picture><source media="(min-width: 601px) and (prefers-color-scheme: light)" srcset="assets/light/h-projects.svg"><source media="(prefers-color-scheme: light)" srcset="assets/light/h-projects-phone.svg"><source media="(max-width: 600px)" srcset="assets/dark/h-projects-phone.svg"><img src="assets/dark/h-projects.svg" width="100%" alt="From scratch: every panel below is a real run"></picture></a></h3>
+
+<p align="center">
+<a href="https://github.com/HisokaDrip/ndgrad"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/live/light/project-ndgrad.svg"><img src="https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/live/dark/project-ndgrad.svg" width="412" alt="ndgrad. An autograd engine and a small GPT in plain NumPy. Here it learns to write. A real training run: the error falls from 4.36 to 0.12 while its writing turns from noise into full English sentences."></picture></a>
+<a href="https://github.com/HisokaDrip/raft-kv-simulator"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/live/light/project-raft-kv-simulator.svg"><img src="https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/live/dark/project-raft-kv-simulator.svg" width="412" alt="raft-kv-simulator. Raft consensus that I crash on purpose. Leaders fall, the rest elect a new one. A real run with five servers: they elect leaders, crash, get cut off from each other and recover, while every saved entry stays in order."></picture></a>
+<a href="https://github.com/HisokaDrip/cdcl-sat-solver"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/live/light/project-cdcl-sat-solver.svg"><img src="https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/live/dark/project-cdcl-sat-solver.svg" width="412" alt="cdcl-sat-solver. A SAT solver that learns from every mistake. Here it cracks a famously hard sudoku. A real run: the solver takes 52 wrong turns on the grid, never repeats one, and has the answer in 22 milliseconds."></picture></a>
+<a href="https://github.com/HisokaDrip/tiny-sql-engine"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/live/light/project-tiny-sql-engine.svg"><img src="https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/live/dark/project-tiny-sql-engine.svg" width="412" alt="tiny-sql-engine. A SQL database engine in pure Python, answering a real query over 22,300 rows. A real query plan: 20,000 orders, 2,000 customers and 300 products flow through two joins into units sold per category in Kochi. Games lead with 1,175."></picture></a>
+<a href="https://github.com/HisokaDrip/git-from-scratch"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/live/light/project-git-from-scratch.svg"><img src="https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/live/dark/project-git-from-scratch.svg" width="412" alt="git-from-scratch. Git's storage, rebuilt byte for byte. Real git reads it and finds no errors. A real session: two commits are stored as objects, the unchanged README is stored once, and real git checks the result and agrees."></picture></a>
+<a href="https://github.com/HisokaDrip/taintline"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/live/light/project-taintline.svg"><img src="https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/live/dark/project-taintline.svg" width="412" alt="taintline. Follows untrusted input through Python code to the place where it does harm. A real finding: a value from a web request is followed through seven lines in two files until it reaches a shell, and is flagged as command injection."></picture></a>
 </p>
 
 <details>
-<summary><b>More projects (28)</b></summary>
+<summary><b>28 more projects</b></summary>
 <br>
 
 - **[bayesian-network-engine](https://github.com/HisokaDrip/bayesian-network-engine)** · Python · Discrete Bayesian network inference engine from scratch in pure Python + NumPy: variable elimination, junction tree, likelihood weighting, Gibbs sampling, d-separation, parameter learning
@@ -62,18 +82,79 @@
 
 </details>
 
-<h3 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/h-toolbox.svg"><source media="(prefers-color-scheme: light)" srcset="assets/light/h-toolbox.svg"><img src="assets/dark/h-toolbox.svg" width="100%" alt="Toolkit: what I use"></picture></h3>
+<h3 align="center" id="toolkit"><a href="#toolkit"><picture><source media="(min-width: 601px) and (prefers-color-scheme: light)" srcset="assets/light/h-tools.svg"><source media="(prefers-color-scheme: light)" srcset="assets/light/h-tools-phone.svg"><source media="(max-width: 600px)" srcset="assets/dark/h-tools-phone.svg"><img src="assets/dark/h-tools.svg" width="100%" alt="Toolkit: what I carry"></picture></a></h3>
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/toolbox.svg"><source media="(prefers-color-scheme: light)" srcset="assets/light/toolbox.svg"><img src="assets/dark/toolbox.svg" width="100%" alt="Toolkit. Languages: Python, Go, Kotlin, C# / .NET, JavaScript. Building: Android with Jetpack Compose, Windows with Wails, WPF, Machine learning with NumPy, Automation with GitHub Actions. Tools: AWS with certified architect, Git &amp; GitHub, Linux, Security tooling."></picture></p>
+<p align="center">
+<picture><source media="(min-width: 601px) and (prefers-color-scheme: light)" srcset="assets/light/tools.svg"><source media="(prefers-color-scheme: light)" srcset="assets/light/tools-phone.svg"><source media="(max-width: 600px)" srcset="assets/dark/tools-phone.svg"><img src="assets/dark/tools.svg" width="100%" alt="My toolkit. Languages: Python, Go, Kotlin, C# and .NET, JavaScript. I build: Windows apps (Wails, WPF), Android apps (Jetpack Compose), Machine learning (NumPy), Automation (GitHub Actions). I run it on: AWS, as a certified architect, Linux, Git and GitHub. The picture shows the rover from the side with its dish up, in front of the ringed planet."></picture>
+</p>
 
-<h3 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/h-numbers.svg"><source media="(prefers-color-scheme: light)" srcset="assets/light/h-numbers.svg"><img src="assets/dark/h-numbers.svg" width="100%" alt="Telemetry: this year on GitHub"></picture></h3>
+<h3 align="center" id="the-year"><a href="#the-year"><picture><source media="(min-width: 601px) and (prefers-color-scheme: light)" srcset="assets/light/h-year.svg"><source media="(prefers-color-scheme: light)" srcset="assets/light/h-year-phone.svg"><source media="(max-width: 600px)" srcset="assets/dark/h-year-phone.svg"><img src="assets/dark/h-year.svg" width="100%" alt="The year: every commit moves some sand"></picture></a></h3>
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/numbers.svg"><source media="(prefers-color-scheme: light)" srcset="assets/light/numbers.svg"><img src="assets/dark/numbers.svg" width="100%" alt="615 contributions in the last year. Longest streak: 32 days. Current streak: 14 days. 56 public repositories. 5 apps. Languages: Python 43%, C# 24%, Go 10%, TypeScript 6%, JavaScript 6%, HTML 4%, other 7%."></picture></p>
+<p align="center">
+<picture><source media="(min-width: 601px) and (prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/live/light/year.svg"><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/live/light/year-phone.svg"><source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/live/dark/year-phone.svg"><img src="https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/live/dark/year.svg" width="100%" alt="The last 12 months as a desert at sunset. Every day with commits is a pile of sand, taller on busier days. The picture is redrawn every day; the numbers are in the plain text version below."></picture>
+</p>
 
-<h3 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/h-activity.svg"><source media="(prefers-color-scheme: light)" srcset="assets/light/h-activity.svg"><img src="assets/dark/h-activity.svg" width="100%" alt="Activity: a year of commits"></picture></h3>
+<p align="center">
+<picture><source media="(min-width: 601px) and (prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/live/light/languages.svg"><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/live/light/languages-phone.svg"><source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/live/dark/languages-phone.svg"><img src="https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/live/dark/languages.svg" width="100%" alt="Languages across my public repos. The shares are in the plain text version below."></picture>
+</p>
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/activity.svg"><source media="(prefers-color-scheme: light)" srcset="assets/light/activity.svg"><img src="assets/dark/activity.svg" width="100%" alt="Contribution calendar for the last year: 615 contributions. Busiest day: 54 contributions on 2026-11-03."></picture></p>
+<p align="center">
+<picture><source media="(min-width: 601px) and (prefers-color-scheme: light)" srcset="assets/light/stone.svg"><source media="(prefers-color-scheme: light)" srcset="assets/light/stone-phone.svg"><source media="(max-width: 600px)" srcset="assets/dark/stone-phone.svg"><img src="assets/dark/stone.svg" width="100%" alt="Carved into sandstone, with a light passing over it: 千日の稽古を鍛とし、万日の稽古を錬とす. A thousand days of practice to forge, ten thousand days to polish. Miyamoto Musashi, The Book of Five Rings, 1645."></picture>
+</p>
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/musashi.svg"><source media="(prefers-color-scheme: light)" srcset="assets/light/musashi.svg"><img src="assets/dark/musashi.svg" width="100%" alt="A line from Miyamoto Musashi's The Book of Five Rings, 1645: 千日の稽古を鍛とし、万日の稽古を錬とす. In English: a thousand days of practice to forge, ten thousand days to polish. Shown carved into a stone slab, with a slow beam of light passing over it."></picture></p>
+<p align="center">
+<a href="https://github.com/HisokaDrip/HisokaDrip/tree/main/engine"><picture><source media="(min-width: 601px) and (prefers-color-scheme: light)" srcset="assets/light/footer.svg"><source media="(prefers-color-scheme: light)" srcset="assets/light/footer-phone.svg"><source media="(max-width: 600px)" srcset="assets/dark/footer-phone.svg"><img src="assets/dark/footer.svg" width="100%" alt="Onward. This whole page is drawn by code, and it redraws itself every day. See how it is made. The rover rests on a dune under the ringed planet."></picture></a>
+</p>
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/footer.svg"><source media="(prefers-color-scheme: light)" srcset="assets/light/footer.svg"><img src="assets/dark/footer.svg" width="100%" alt="End of transmission. A Japanese proverb: fall seven times, stand up eight. Shown over the desert at sunset, with the field station on a dune and a moving signal wave."></picture></p>
+<details id="plain-text">
+<summary><b>Read this page as plain text</b></summary>
+
+#### Mazy, Forward Deployed Engineer
+
+I go where the problem is, build the fix, and stay until it works. I freelance with BMYTech, building the software next to the people who will use it.
+
+- B.Tech in Computer Science (AI & ML), class of 2027
+- AWS Certified Solutions Architect – Associate
+- Kerala, India
+
+#### How I work
+
+1. **Land.** Sit with the people who have the problem and watch the real work.
+2. **Find.** Pick out the one thing that costs them the most time.
+3. **Build.** Put a small working version in their hands, fast.
+4. **Stay.** Fix it, teach it and improve it until it runs without me.
+
+#### Apps you can download
+
+- **[SpaceGoat](https://github.com/HisokaDrip/SpaceGoat)** · Windows app, Go, v1.3.1 · See what is filling your disk, then clean it up: a storage map, a junk cleaner, a duplicate finder and a biggest-files list.
+- **[SpaceGoat-Mobile](https://github.com/HisokaDrip/SpaceGoat-Mobile)** · Android app, Kotlin, v1.3.0 · The same idea for your phone: a storage map, junk, copies, and how much space each app really uses.
+- **[Gobble](https://github.com/HisokaDrip/Gobble)** · Windows app, Go, v1.1.1 · Extract big .zip and .rar files without needing double the space. It frees the archive as it goes.
+- **[RigTune](https://github.com/HisokaDrip/RigTune)** · Windows app, C#, v1.0 · A PC optimizer that shows every change before it happens, and can undo what it changed.
+- **[OptiToggle](https://github.com/HisokaDrip/OptiToggle)** · Windows app, C#, v2.5.1 · Windows 11 performance tweaks that adapt to your hardware, with one-click rollback.
+
+#### Built from scratch
+
+- **[ndgrad](https://github.com/HisokaDrip/ndgrad)** · An autograd engine and a small GPT in plain NumPy. Here it learns to write. A real training run: the error falls from 4.36 to 0.12 while its writing turns from noise into full English sentences.
+- **[raft-kv-simulator](https://github.com/HisokaDrip/raft-kv-simulator)** · Raft consensus that I crash on purpose. Leaders fall, the rest elect a new one. A real run with five servers: they elect leaders, crash, get cut off from each other and recover, while every saved entry stays in order.
+- **[cdcl-sat-solver](https://github.com/HisokaDrip/cdcl-sat-solver)** · A SAT solver that learns from every mistake. Here it cracks a famously hard sudoku. A real run: the solver takes 52 wrong turns on the grid, never repeats one, and has the answer in 22 milliseconds.
+- **[tiny-sql-engine](https://github.com/HisokaDrip/tiny-sql-engine)** · A SQL database engine in pure Python, answering a real query over 22,300 rows. A real query plan: 20,000 orders, 2,000 customers and 300 products flow through two joins into units sold per category in Kochi. Games lead with 1,175.
+- **[git-from-scratch](https://github.com/HisokaDrip/git-from-scratch)** · Git's storage, rebuilt byte for byte. Real git reads it and finds no errors. A real session: two commits are stored as objects, the unchanged README is stored once, and real git checks the result and agrees.
+- **[taintline](https://github.com/HisokaDrip/taintline)** · Follows untrusted input through Python code to the place where it does harm. A real finding: a value from a web request is followed through seven lines in two files until it reaches a shell, and is flagged as command injection.
+
+#### Toolkit
+
+- Languages: Python, Go, Kotlin, C# and .NET, JavaScript
+- I build: Windows apps (Wails, WPF), Android apps (Jetpack Compose), Machine learning (NumPy), Automation (GitHub Actions)
+- I run it on: AWS, as a certified architect, Linux, Git and GitHub
+
+#### The last 12 months
+
+<!-- numbers -->
+As of 21 December 2026: 616 contributions, 56 public repos, 5 apps. Longest run of days in a row: 32. Busiest day: 3 November 2026, with 54.
+
+By month: April 2026 5, May 2026 1, July 2026 2, October 2026 127, November 2026 341, December 2026 140.
+
+Languages: Python 45%, C# 23%, Go 10%, TypeScript 6%, JavaScript 5%, HTML 4%, other 7%.
+<!-- /numbers -->
+
+</details>
