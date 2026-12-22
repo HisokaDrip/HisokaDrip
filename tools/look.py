@@ -10,9 +10,10 @@ each for a computer and for a phone.
 from __future__ import annotations
 
 import datetime as dt
+import math
 
 import demos
-from kit import ASSETS, MONTHS, RENDER_LIVE, THEMES, Doc, P, data_uri, f, lang_color, wrap, write
+from kit import ASSETS, MONTHS, RENDER_LIVE, THEMES, Doc, P, data_uri, f, lang_color, ramp, wrap, write
 
 W, PW = 880, 400
 RENDER = ASSETS / "render"
@@ -231,14 +232,71 @@ def chips(doc: Doc, x, y, items, size=12.5) -> str:
     return "".join(out)
 
 
+# Strum shows a request as light on strings. On its giant screen the strings really move.
+# A point of the app's window, measured in the screenshot, becomes a point of the picture through these numbers.
+STRUM = {"wide": ((0.195425692, -0.0175523844, 428.015418), (-0.00968235018, 0.208283157, 105.820455), (-3.98734166e-05, -3.37309151e-05, 1)),
+         "phone": ((0.149630705, -0.00634698668, 64.8670062), (-0.00353306475, 0.151204015, 68.8890699), (-2.3849044e-05, -2.58621514e-05, 1))}
+ANTENNA = {"wide": (336.5, 216.5), "phone": None}
+# model colour, height of the string, how far it swings, how many waves, swings per loop, when its part is done
+STRINGS = [("#ffb23e", 158.4, 19, 2, 24, 4.3), ("#2fdca4", 236, 12.5, 2, 28, 3.5), ("#ff6b5e", 313.4, 15.5, 4, 36, 5.2)]
+
+
+def strings(phone: bool) -> str:
+    """One request goes in, splits between the models, every part runs at its own speed, and one answer comes out."""
+    m, tip, dur = STRUM["phone" if phone else "wide"], ANTENNA["phone" if phone else "wide"], 9
+    beam, start, a, b, v0, c, d, end = 236, 366, 463, 754.5, 992, 1491, 1783, 1856
+    thin = 1.1 if phone else 1.3
+
+    def at(x, y) -> str:
+        w = m[2][0] * x + m[2][1] * y + m[2][2]
+        return P(((m[0][0] * x + m[0][1] * y + m[0][2]) / w, (m[1][0] * x + m[1][1] * y + m[1][2]) / w))
+
+    def light(path, col, t0, t1, size=9) -> str:
+        """A short piece of light that runs along a path between two moments."""
+        move = ramp("stroke-dashoffset", [0, t0, t1, dur], [size + 1, size + 1, -101, -101], dur)
+        return "".join(f'<path d="{path}" pathLength="100" stroke="{k}" stroke-width="{f(wd)}" stroke-opacity="{op}" stroke-dasharray="{size} 300" stroke-dashoffset="{size + 1}">{move}</path>'
+                       for k, wd, op in ((col, thin * 4.4, 0.32), ("#ffffff", thin * 1.35, 0.95)))
+
+    out, ask, last = [], 1.5, max(s[5] for s in STRINGS)
+    if tip:  # the rover asks
+        x, y = tip
+        edge_x, edge_y = map(float, at(0, beam).split(","))
+        out.append(light(f"M{f(x)},{f(y)}Q{f(x + 34)},{f(edge_y - 14)} {f(edge_x)},{f(edge_y)}", "#ffe2b8", 0.4, 1.2, 26))
+    out.append(light(f"M{at(start, beam)}L{at(a, beam)}", "#ffffff", 1.1, ask, 60))
+    for col, y, swing, waves, beats, done in STRINGS:
+        k = 0.467  # makes the bend the same as the one in the app
+        lane = (f"M{at(a, beam)}C{at(a + k * (b - a), beam)} {at(b - k * (b - a), y)} {at(b, y)}L{at(c, y)}"
+                f"C{at(c + k * (d - c), y)} {at(d - k * (d - c), beam)} {at(d, beam)}")
+        enter, leave = (ask + (done - ask) * q for q in (0.38, 0.8))
+
+        def wave(t: float, sign: int) -> str:
+            busy = 0.0 if t < enter else min(1, (t - enter) / 0.3) if t < leave else math.exp(-(t - leave) * 1.5)
+            h, w, x, pts = sign * swing * (0.16 + 0.84 * busy), (c - v0) / waves, v0, [f"M{at(v0, y)}"]
+            for i in range(waves):
+                g = 1.333 * h * (1 if i % 2 else -1)
+                pts.append(f"C{at(x + 0.364 * w, y + g)} {at(x + 0.636 * w, y + g)} {at(x + w, y)}")
+                x += w
+            return "".join(pts)
+
+        keys = [wave(dur * i / beats, 1 if i % 2 else -1) for i in range(beats + 1)]
+        out.append(f'<path d="{keys[0]}" stroke="{col}" stroke-width="{f(thin)}" stroke-opacity="0.9"><animate attributeName="d" calcMode="spline" '
+                   f'keySplines="{";".join([".37 0 .63 1"] * beats)}" values="{";".join(keys)}" dur="{dur}s" repeatCount="indefinite"/></path>')
+        out.append(light(lane, col, ask, done))
+    out.append(light(f"M{at(d, beam)}L{at(end, beam)}", "#ffffff", last - 0.15, last + 0.45, 60))
+    return '<g class="film" fill="none" stroke-linecap="round">' + "".join(out) + "</g>"
+
+
 def app_wide(p: dict, a: dict, phone=False) -> str:
-    """The flagship app, on a giant screen in the sand."""
+    """A flagship app, on a giant screen in the sand."""
     c = ink(p)
     w, h = (PW, 430) if phone else (W, 340)
     doc = Doc(w, h, p)
+    moving = strings(phone) if a["name"] == "Strum" else ""
+    if moving:
+        doc.css = CALM
     if phone:
         ih = 236
-        b = [f'<rect width="{w}" height="{h}" rx="10" fill="{p["panel"]}"/>', frame(doc, f"app-{a['name']}-{tone(p)}-phone", w, ih), "</g>",
+        b = [f'<rect width="{w}" height="{h}" rx="10" fill="{p["panel"]}"/>', frame(doc, f"app-{a['name']}-{tone(p)}-phone", w, ih), moving, "</g>",
              f'<rect x="0" y="{ih - 12}" width="{w}" height="16" fill="{p["panel"]}"/>',
              fade(doc, p["panel"], 0, ih - 46, 0, ih - 11, [(0, 0), (1, 1)], (0, ih - 46, w, 36))]
         b.append(doc.text(22, ih + 32, a["name"], "grotesk", 600, 29, p["text"]))
@@ -247,7 +305,7 @@ def app_wide(p: dict, a: dict, phone=False) -> str:
         b.append(chips(doc, 22, h - 22, [(a["kind"], None), (a["lang"], lang_color(a["lang"], p))], 14))
         b.append(arrow(doc, w - 22, h - 22, a["version"] or "Open", p["hud"], 15))
     else:
-        b = [frame(doc, f"app-{a['name']}-{tone(p)}", w, h)]
+        b = [frame(doc, f"app-{a['name']}-{tone(p)}", w, h), moving]
         if p["mode"] == "dark":
             b.append(fade(doc, c["shade"], 0, 0, 420, 0, [(0, 0.72), (0.6, 0.45), (1, 0)], (0, 0, 420, h)))
         else:

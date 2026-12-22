@@ -16,7 +16,7 @@ There is no stock art and no game engine here. The desert, the planet, the rover
 
 <img src="../assets/render/kit-dusk.avif" width="100%" alt="The six-wheeled rover from the side at dusk, with crates on the back and a dish on the roof, in front of a giant ringed planet">
 
-`engine.c` follows a ray of light for every point of every frame. It works out the shadows, the ripples, the haze, the dust behind the wheels, the rover (`rover.h`), the ringed planet, and the app screens standing in the sand (`screen.h`). The film is 360 frames long and takes about half an hour on two processor cores.
+`engine.c` follows a ray of light for every point of every frame. It works out the shadows, the ripples, the haze, the dust behind the wheels, the rover (`rover.h`), the ringed planet, and the app screens standing in the sand (`screen.h`). The strings on Strum's screen are laid on top by `../tools/look.py` with the same curve the app uses, so they can move. The film is 360 frames long and takes about half an hour on two processor cores.
 
 ### 4. The year is real
 

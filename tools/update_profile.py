@@ -37,8 +37,10 @@ SITE = f"https://github.com/{OWNER}"
 LIVE = f"https://raw.githubusercontent.com/{OWNER}/{OWNER}/live"
 FILM = f"https://raw.githubusercontent.com/{OWNER}/{OWNER}/main/assets/render/film-dusk.avif"
 
-# Apps people can install, in the order they are shown. The first one gets the big picture.
+# Apps people can install, in the order they are shown.
 APPS = [
+    ("Strum", "Windows app", "Rust",
+     "Type one request. It gives each part to the AI model that is best at it, runs the parts at the same time, and hands you one finished result. It uses Claude, GPT, Gemini and Grok."),
     ("SpaceGoat", "Windows app", "Go",
      "See what is filling your disk, then clean it up: a storage map, a junk cleaner, a duplicate finder and a biggest-files list."),
     ("SpaceGoat-Mobile", "Android app", "Kotlin",
@@ -50,6 +52,7 @@ APPS = [
     ("OptiToggle", "Windows app", "C#",
      "Windows 11 performance tweaks that adapt to your hardware, with one-click rollback."),
 ]
+BIG = {"Strum", "SpaceGoat"}  # these get a picture as wide as the page
 
 # From-scratch projects with a recorded run in demos/, and what the reader is looking at.
 PROJECTS = {
@@ -339,6 +342,7 @@ def main() -> int:
     today = dt.datetime.now(dt.timezone.utc).date()
 
     apps = [dict(name=n, kind=k, lang=l, text=t, version=latest_version(n, token)) for n, k, l, t in APPS if n in by]
+    big, small = [a for a in apps if a["name"] in BIG], [a for a in apps if a["name"] not in BIG]
     projects = [n for n in PROJECTS if n in by]
     shown = {a["name"] for a in apps} | set(projects) | HIDDEN
     rest = [r for r in repos if r["name"] not in shown and r["description"]]
@@ -359,8 +363,9 @@ def main() -> int:
             if marks:
                 save(m, f"year{end}", look.year(p, stats, phone))
             save(m, f"languages{end}", look.languages(p, langs, phone))
-            save(m, f"app-{apps[0]['name']}{end}", look.app_wide(p, apps[0], phone))
-        for a in apps[1:]:
+            for a in big:
+                save(m, f"app-{a['name']}{end}", look.app_wide(p, a, phone))
+        for a in small:
             save(m, f"app-{a['name']}", look.app_card(p, a))
         for n in projects:
             save(m, f"project-{n}", look.project_card(p, n, PROJECTS[n][0], lang_label(by[n]["language"]), by[n]["pushed"]))
@@ -377,8 +382,9 @@ def main() -> int:
     L += centered("&nbsp;&nbsp;·&nbsp;\n".join(f'<a href="#{a}">{t.replace(" ", "&nbsp;")}</a>' for a, t in places))
     L += heading("work", "how-i-work") + centered(picture("work", look.work_alt()))
     L += heading("apps", "apps")
-    L += centered(link(apps[0]["name"], picture("app-" + apps[0]["name"], app_alt(apps[0]), LIVE)))
-    L += centered(*[link(a["name"], picture("app-" + a["name"], app_alt(a), LIVE, phone=False, width="412")) for a in apps[1:]])
+    for a in big:
+        L += centered(link(a["name"], picture("app-" + a["name"], app_alt(a), LIVE)))
+    L += centered(*[link(a["name"], picture("app-" + a["name"], app_alt(a), LIVE, phone=False, width="412")) for a in small])
     L += heading("projects", "from-scratch")
     L += centered(*[link(n, picture("project-" + n, f"{n}. {PROJECTS[n][0]} {PROJECTS[n][1]}", LIVE, phone=False, width="412")) for n in projects])
     if rest:

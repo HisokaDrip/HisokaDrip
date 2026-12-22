@@ -39,6 +39,8 @@ SHOTS = {
     "kit-{}-phone": (f"{KIT} w=800 h=560 fov=27 pitch=1.2 paz=-93 pel=8.2", "sel=7.5", "sel=24"),
     "end-{}": (f"{END} w=1320 h=450 fov=50 ax=-10 ay=12.2 az=155 yaw=-1.5 pitch=7.5 paz=20 pr=11.5", "sel=9 saz=62", "sel=21"),
     "end-{}-phone": (f"{END} w=800 h=660 fov=42 ax=-6 ay=11 az=155 yaw=0 pitch=11 paz=12 pr=11", "sel=9 saz=62", "sel=21"),
+    "app-Strum-{}": (f"{APP} tex=Strum.tex w=1320 h=510 x0=880 fov=50 cz=90 cam=0 camh=3.2 yaw=0 pitch=4.4 sw=21 spx=9.6 spz=136 syaw=10 stilt=4 rvz=128 rx=-5 paz=2.5 pel=14.2 pr=6.6", "", "sel=19"),
+    "app-Strum-{}-phone": (f"{APP} tex=Strum.tex w=800 h=472 x0=880 fov=32 cz=92 cam=3 camh=3.4 yaw=2 pitch=2.6 sw=20 spx=5.2 spz=138 syaw=8 stilt=4 rvz=128 rx=-3.2 paz=0 pel=11.8 pr=4.6", "", "sel=19"),
     "app-SpaceGoat-{}": (f"{APP} tex=SpaceGoat.tex w=1320 h=510 x0=660 fov=50 cz=4 cam=0 camh=3.4 yaw=0 pitch=4.0 sw=20.6 spx=9.8 spz=50 syaw=-16 stilt=4 rvz=40 rx=-4.8", "", "sel=19"),
     "app-SpaceGoat-{}-phone": (f"{APP} tex=SpaceGoat.tex w=800 h=472 x0=660 fov=40 cz=6 cam=3 camh=3.6 yaw=2 pitch=4.6 sw=19 spx=6.4 spz=50 syaw=-10 stilt=4 rvz=34 rx=-2.6", "", "sel=19"),
     "app-SpaceGoat-Mobile-{}": (f"{APP} {CARD} tex=SpaceGoat-Mobile.tex x0=700 cz=150 cam=-2 camh=3.4 yaw=3 pitch=5.2 sw=6.1 spx=1.6 spz=183 syaw=16 stilt=5 srad=.9 sbz=.22 sth=.55 sink=1.2", "", "sel=19"),
