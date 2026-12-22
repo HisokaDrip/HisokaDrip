@@ -5,7 +5,7 @@
 <p align="center">
 I freelance as a <b>Forward Deployed Engineer</b> with BMYTech.<br>
 That means I build the software next to the people who will use it.<br>
-I have shipped five apps, and I rebuild hard things from scratch to learn how they work.
+I have shipped six apps, and I rebuild hard things from scratch to learn how they work.
 </p>
 
 <p align="center">
@@ -24,6 +24,10 @@ I have shipped five apps, and I rebuild hard things from scratch to learn how th
 </p>
 
 <h3 align="center" id="apps"><a href="#apps"><picture><source media="(min-width: 601px) and (prefers-color-scheme: light)" srcset="assets/light/h-apps.svg"><source media="(prefers-color-scheme: light)" srcset="assets/light/h-apps-phone.svg"><source media="(max-width: 600px)" srcset="assets/dark/h-apps-phone.svg"><img src="assets/dark/h-apps.svg" width="100%" alt="Apps: free to download, with the source"></picture></a></h3>
+
+<p align="center">
+<a href="https://github.com/HisokaDrip/Strum"><picture><source media="(min-width: 601px) and (prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/live/light/app-Strum.svg"><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/live/light/app-Strum-phone.svg"><source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/live/dark/app-Strum-phone.svg"><img src="https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/live/dark/app-Strum.svg" width="100%" alt="Strum, Windows app in Rust, v2.0.0. Type one request. It gives each part to the AI model that is best at it, runs the parts at the same time, and hands you one finished result. It uses Claude, GPT, Gemini and Grok. The picture shows the real app on a giant screen standing in the desert."></picture></a>
+</p>
 
 <p align="center">
 <a href="https://github.com/HisokaDrip/SpaceGoat"><picture><source media="(min-width: 601px) and (prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/live/light/app-SpaceGoat.svg"><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/live/light/app-SpaceGoat-phone.svg"><source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/live/dark/app-SpaceGoat-phone.svg"><img src="https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/live/dark/app-SpaceGoat.svg" width="100%" alt="SpaceGoat, Windows app in Go, v1.3.1. See what is filling your disk, then clean it up: a storage map, a junk cleaner, a duplicate finder and a biggest-files list. The picture shows the real app on a giant screen standing in the desert."></picture></a>
@@ -126,6 +130,7 @@ I go where the problem is, build the fix, and stay until it works. I freelance w
 
 #### Apps you can download
 
+- **[Strum](https://github.com/HisokaDrip/Strum)** · Windows app, Rust, v2.0.0 · Type one request. It gives each part to the AI model that is best at it, runs the parts at the same time, and hands you one finished result. It uses Claude, GPT, Gemini and Grok.
 - **[SpaceGoat](https://github.com/HisokaDrip/SpaceGoat)** · Windows app, Go, v1.3.1 · See what is filling your disk, then clean it up: a storage map, a junk cleaner, a duplicate finder and a biggest-files list.
 - **[SpaceGoat-Mobile](https://github.com/HisokaDrip/SpaceGoat-Mobile)** · Android app, Kotlin, v1.3.0 · The same idea for your phone: a storage map, junk, copies, and how much space each app really uses.
 - **[Gobble](https://github.com/HisokaDrip/Gobble)** · Windows app, Go, v1.1.1 · Extract big .zip and .rar files without needing double the space. It frees the archive as it goes.
@@ -150,11 +155,11 @@ I go where the problem is, build the fix, and stay until it works. I freelance w
 #### The last 12 months
 
 <!-- numbers -->
-As of 21 December 2026: 621 contributions, 56 public repos, 5 apps. Longest run of days in a row: 32. Busiest day: 3 November 2026, with 54.
+As of 22 December 2026: 638 contributions, 57 public repos, 6 apps. Longest run of days in a row: 32. Busiest day: 3 November 2026, with 54.
 
-By month: April 2026 5, May 2026 1, July 2026 2, October 2026 127, November 2026 341, December 2026 145.
+By month: April 2026 5, May 2026 1, July 2026 2, October 2026 127, November 2026 341, December 2026 162.
 
-Languages: Python 45%, C# 23%, Go 10%, TypeScript 6%, JavaScript 5%, HTML 4%, other 7%.
+Languages: Python 35%, C# 19%, JavaScript 13%, Rust 10%, Go 8%, TypeScript 5%, other 10%.
 <!-- /numbers -->
 
 </details>
