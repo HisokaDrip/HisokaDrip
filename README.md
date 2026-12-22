@@ -26,7 +26,7 @@ I have shipped six apps, and I rebuild hard things from scratch to learn how the
 <h3 align="center" id="apps"><a href="#apps"><picture><source media="(min-width: 601px) and (prefers-color-scheme: light)" srcset="assets/light/h-apps.svg"><source media="(prefers-color-scheme: light)" srcset="assets/light/h-apps-phone.svg"><source media="(max-width: 600px)" srcset="assets/dark/h-apps-phone.svg"><img src="assets/dark/h-apps.svg" width="100%" alt="Apps: free to download, with the source"></picture></a></h3>
 
 <p align="center">
-<a href="https://github.com/HisokaDrip/Strum"><picture><source media="(min-width: 601px) and (prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/live/light/app-Strum.svg"><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/live/light/app-Strum-phone.svg"><source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/live/dark/app-Strum-phone.svg"><img src="https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/live/dark/app-Strum.svg" width="100%" alt="Strum, Windows app in Rust, v2.0.0. Type one request. It gives each part to the AI model that is best at it, runs the parts at the same time, and hands you one finished result. It uses Claude, GPT, Gemini and Grok. The picture shows the real app on a giant screen standing in the desert. On the screen, one request splits into three glowing strings, one for each AI model at work, and they join again into one answer."></picture></a>
+<a href="https://github.com/HisokaDrip/Strum"><picture><source media="(min-width: 601px) and (prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/live/light/app-Strum.svg"><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/live/light/app-Strum-phone.svg"><source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/live/dark/app-Strum-phone.svg"><img src="https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/live/dark/app-Strum.svg" width="100%" alt="Strum, Windows app in Rust, v2.0.2. Type one request. It gives each part to the AI model that is best at it, runs the parts at the same time, and hands you one finished result. It uses Claude, GPT, Gemini and Grok. The picture shows the real app on a giant screen standing in the desert. On the screen, one request splits into three glowing strings, one for each AI model at work, and they join again into one answer."></picture></a>
 </p>
 
 <p align="center">
@@ -130,7 +130,7 @@ I go where the problem is, build the fix, and stay until it works. I freelance w
 
 #### Apps you can download
 
-- **[Strum](https://github.com/HisokaDrip/Strum)** · Windows app, Rust, v2.0.0 · Type one request. It gives each part to the AI model that is best at it, runs the parts at the same time, and hands you one finished result. It uses Claude, GPT, Gemini and Grok.
+- **[Strum](https://github.com/HisokaDrip/Strum)** · Windows app, Rust, v2.0.2 · Type one request. It gives each part to the AI model that is best at it, runs the parts at the same time, and hands you one finished result. It uses Claude, GPT, Gemini and Grok.
 - **[SpaceGoat](https://github.com/HisokaDrip/SpaceGoat)** · Windows app, Go, v1.3.1 · See what is filling your disk, then clean it up: a storage map, a junk cleaner, a duplicate finder and a biggest-files list.
 - **[SpaceGoat-Mobile](https://github.com/HisokaDrip/SpaceGoat-Mobile)** · Android app, Kotlin, v1.3.0 · The same idea for your phone: a storage map, junk, copies, and how much space each app really uses.
 - **[Gobble](https://github.com/HisokaDrip/Gobble)** · Windows app, Go, v1.1.1 · Extract big .zip and .rar files without needing double the space. It frees the archive as it goes.
@@ -155,11 +155,11 @@ I go where the problem is, build the fix, and stay until it works. I freelance w
 #### The last 12 months
 
 <!-- numbers -->
-As of 22 December 2026: 640 contributions, 57 public repos, 6 apps. Longest run of days in a row: 32. Busiest day: 3 November 2026, with 54.
+As of 22 December 2026: 644 contributions, 57 public repos, 6 apps. Longest run of days in a row: 32. Busiest day: 3 November 2026, with 54.
 
-By month: April 2026 5, May 2026 1, July 2026 2, October 2026 127, November 2026 341, December 2026 164.
+By month: April 2026 5, May 2026 1, July 2026 2, October 2026 127, November 2026 341, December 2026 168.
 
-Languages: Python 35%, C# 19%, JavaScript 13%, Rust 10%, Go 8%, TypeScript 5%, other 10%.
+Languages: Python 36%, C# 19%, JavaScript 13%, Rust 9%, Go 8%, TypeScript 5%, other 10%.
 <!-- /numbers -->
 
 </details>
