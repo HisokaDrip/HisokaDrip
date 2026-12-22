@@ -53,6 +53,8 @@ APPS = [
      "Windows 11 performance tweaks that adapt to your hardware, with one-click rollback."),
 ]
 BIG = {"Strum", "SpaceGoat"}  # these get a picture as wide as the page
+# what else there is to see on the screen, for people who listen to the page
+ON_SCREEN = {"Strum": " On the screen, one request splits into three glowing strings, one for each AI model at work, and they join again into one answer."}
 
 # From-scratch projects with a recorded run in demos/, and what the reader is looking at.
 PROJECTS = {
@@ -372,7 +374,7 @@ def main() -> int:
 
     # ---- words
     link = lambda n, inner: f'<a href="{SITE}/{n}">{inner}</a>'
-    app_alt = lambda a: f"{a['name']}, {a['kind']} in {a['lang']}{', ' + a['version'] if a['version'] else ''}. {a['text']} The picture shows the real app on a giant screen standing in the desert."
+    app_alt = lambda a: f"{a['name']}, {a['kind']} in {a['lang']}{', ' + a['version'] if a['version'] else ''}. {a['text']} The picture shows the real app on a giant screen standing in the desert.{ON_SCREEN.get(a['name'], '')}"
     L: list[str] = []
     L += centered(f'<a href="{FILM}">' + picture("hero", look.ALT["hero"]) + "</a>")
     L += centered("I freelance as a <b>Forward Deployed Engineer</b> with BMYTech.<br>",
