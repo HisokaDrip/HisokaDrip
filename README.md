@@ -52,9 +52,12 @@ I have shipped six apps, and I rebuild hard things from scratch to learn how the
 </p>
 
 <details>
-<summary><b>28 more projects</b></summary>
+<summary><b>31 more projects</b></summary>
 <br>
 
+- **[parapet](https://github.com/HisokaDrip/parapet)** · JavaScript · Offline AWS IAM policy auditor, privilege-escalation graph explorer, simulator, and diff workbench in zero-dependency Node.js
+- **[ClipHeist](https://github.com/HisokaDrip/ClipHeist)** · JavaScript · Paste a long video, get vertical clips with captions for YouTube Shorts and Instagram Reels. Windows app.
+- **[log-triage-workbench](https://github.com/HisokaDrip/log-triage-workbench)** · Python · Local log triage workbench in pure Python: parses mixed log formats, clusters messages into templates, timeline by severity, flags error spikes, slow requests and repeated failed logins
 - **[bayesian-network-engine](https://github.com/HisokaDrip/bayesian-network-engine)** · Python · Discrete Bayesian network inference engine from scratch in pure Python + NumPy: variable elimination, junction tree, likelihood weighting, Gibbs sampling, d-separation, parameter learning
 - **[margo](https://github.com/HisokaDrip/margo)** · Python · Kernel SVM from scratch in NumPy: SMO with WSS2 working-set selection, kernel cache, one-vs-one multiclass and Platt scaling
 - **[pure-python-deflate](https://github.com/HisokaDrip/pure-python-deflate)** · Python · DEFLATE, zlib and gzip from scratch in pure Python: hash-chain LZ77 with lazy matching, package-merge Huffman, cost-based block splitting, byte-compatible with zlib
@@ -155,11 +158,11 @@ I go where the problem is, build the fix, and stay until it works. I freelance w
 #### The last 12 months
 
 <!-- numbers -->
-As of 22 December 2026: 644 contributions, 57 public repos, 6 apps. Longest run of days in a row: 32. Busiest day: 3 November 2026, with 54.
+As of 23 December 2026: 668 contributions, 60 public repos, 6 apps. Longest run of days in a row: 32. Busiest day: 3 November 2026, with 54.
 
-By month: April 2026 5, May 2026 1, July 2026 2, October 2026 127, November 2026 341, December 2026 168.
+By month: April 2026 5, May 2026 1, July 2026 2, October 2026 127, November 2026 341, December 2026 192.
 
-Languages: Python 36%, C# 19%, JavaScript 13%, Rust 9%, Go 8%, TypeScript 5%, other 10%.
+Languages: Python 34%, C# 17%, JavaScript 17%, Rust 9%, Go 7%, TypeScript 5%, other 11%.
 <!-- /numbers -->
 
 </details>
