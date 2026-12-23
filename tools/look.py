@@ -65,6 +65,7 @@ def fit(doc: Doc, s, fam, wt, target, ls_em) -> float:
 # ---------------------------------------------------------------- header
 
 LINE = ("I go where the problem is, build the fix,", "and stay until it works.")
+TITLE, AIM = "FREELANCE DEVELOPER", "Aiming for Forward Deployed Engineer"
 FACTS = "AI & ML student  ·  AWS certified  ·  Freelance with BMYTech"
 
 
@@ -93,18 +94,19 @@ def hero(p: dict, phone=False) -> str:
     b.append(doc.text(x, y - ms * 0.98 - (4 if phone else 8), "@HisokaDrip", "mono", 500, 12 if phone else 13, c["dim"], ls=0.4))
     b.append(doc.text(x - ms * 0.05, y, "MAZY", "display", 400, ms, c["text"], ls=ms * 0.14))
     if phone:
-        s1 = fit(doc, "FORWARD DEPLOYED", "wide", 700, lock, 0.1)
-        b.append(doc.text(x, y + 29, "FORWARD DEPLOYED", "wide", 700, s1, c["hud"], ls=s1 * 0.1))
-        b.append(doc.text(x, y + 29 + s1 * 1.35, "ENGINEER", "wide", 700, s1, c["hud"], ls=s1 * 0.1))
+        s1 = fit(doc, TITLE, "wide", 700, lock, 0.1)
+        b.append(doc.text(x, y + 29, TITLE, "wide", 700, s1, c["hud"], ls=s1 * 0.1))
+        b.append(doc.text(x, y + 53, AIM, "sans", 600, 15.5, c["hud"]))
         ly = h - 70
         for i, s in enumerate(LINE):
             b.append(doc.text(x, ly + i * 21, s, "sans", 600, 15.5, c["text"]))
         b.append(doc.text(x, h - 23, "AI & ML student · AWS certified · BMYTech", "sans", 500, 13, c["dim"]))
     else:
-        s1 = fit(doc, "FORWARD DEPLOYED ENGINEER", "wide", 700, lock, 0.09)
-        b.append(doc.text(x, y + 32, "FORWARD DEPLOYED ENGINEER", "wide", 700, s1, c["hud"], ls=s1 * 0.09))
+        s1 = fit(doc, TITLE, "wide", 700, lock, 0.09)
+        b.append(doc.text(x, y + 34, TITLE, "wide", 700, s1, c["hud"], ls=s1 * 0.09))
+        b.append(doc.text(x, y + 62, AIM, "sans", 600, 18, c["hud"]))
         for i, s in enumerate(LINE):
-            b.append(doc.text(x, y + 66 + i * 25, s, "sans", 500, 18, c["text"]))
+            b.append(doc.text(x, y + 98 + i * 25, s, "sans", 500, 18, c["text"]))
         b.append(doc.text(x, h - 28, FACTS, "sans", 500, 14.5, c["dim"]))
         b.append('<g class="film">' + doc.text(w - 30, h - 28, "10.85°N  76.27°E   Kerala, India", "mono", 400, 12, c["dim"], anchor="end") + "</g>")
     bw = 128
@@ -114,7 +116,7 @@ def hero(p: dict, phone=False) -> str:
              + doc.text(bx + 35, by + 19.7, "Play the film", "sans", 600, 13, p["inset"]) + "</g>")
     b += ["</g>", edge(doc, w, h)]
     doc.add(*b)
-    return doc.render("Mazy, Forward Deployed Engineer")
+    return doc.render("Mazy, freelance developer")
 
 
 # ---------------------------------------------------------------- section titles
@@ -574,7 +576,7 @@ def footer(p: dict, phone=False) -> str:
 # ---------------------------------------------------------------- words for screen readers
 
 ALT = {
-    "hero": ("Mazy, Forward Deployed Engineer. I go where the problem is, build the fix, and stay until it works. "
+    "hero": ("Mazy, freelance developer, aiming for Forward Deployed Engineer. I go where the problem is, build the fix, and stay until it works. "
              "AI and ML student, AWS certified, freelance with BMYTech, Kerala, India. "
              "The picture is a 3D film: a six-wheeled rover drives across sand dunes toward a giant planet with rings, "
              "at dusk in dark mode and in daylight in light mode."),

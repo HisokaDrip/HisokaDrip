@@ -1,9 +1,9 @@
 <p align="center">
-<a href="https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/main/assets/render/film-dusk.avif"><picture><source media="(min-width: 601px) and (prefers-color-scheme: light)" srcset="assets/light/hero.svg"><source media="(prefers-color-scheme: light)" srcset="assets/light/hero-phone.svg"><source media="(max-width: 600px)" srcset="assets/dark/hero-phone.svg"><img src="assets/dark/hero.svg" width="100%" alt="Mazy, Forward Deployed Engineer. I go where the problem is, build the fix, and stay until it works. AI and ML student, AWS certified, freelance with BMYTech, Kerala, India. The picture is a 3D film: a six-wheeled rover drives across sand dunes toward a giant planet with rings, at dusk in dark mode and in daylight in light mode."></picture></a>
+<a href="https://raw.githubusercontent.com/HisokaDrip/HisokaDrip/main/assets/render/film-dusk.avif"><picture><source media="(min-width: 601px) and (prefers-color-scheme: light)" srcset="assets/light/hero.svg"><source media="(prefers-color-scheme: light)" srcset="assets/light/hero-phone.svg"><source media="(max-width: 600px)" srcset="assets/dark/hero-phone.svg"><img src="assets/dark/hero.svg" width="100%" alt="Mazy, freelance developer, aiming for Forward Deployed Engineer. I go where the problem is, build the fix, and stay until it works. AI and ML student, AWS certified, freelance with BMYTech, Kerala, India. The picture is a 3D film: a six-wheeled rover drives across sand dunes toward a giant planet with rings, at dusk in dark mode and in daylight in light mode."></picture></a>
 </p>
 
 <p align="center">
-I freelance as a <b>Forward Deployed Engineer</b> with BMYTech.<br>
+I am a <b>freelance developer</b> with BMYTech, aiming for <b>Forward Deployed Engineer</b>.<br>
 That means I build the software next to the people who will use it.<br>
 I have shipped six apps, and I rebuild hard things from scratch to learn how they work.
 </p>
@@ -113,7 +113,7 @@ I have shipped six apps, and I rebuild hard things from scratch to learn how the
 <details id="plain-text">
 <summary><b>Read this page as plain text</b></summary>
 
-#### Mazy, Forward Deployed Engineer
+#### Mazy, freelance developer, aiming for Forward Deployed Engineer
 
 I go where the problem is, build the fix, and stay until it works. I freelance with BMYTech, building the software next to the people who will use it.
 

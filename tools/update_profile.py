@@ -377,7 +377,7 @@ def main() -> int:
     app_alt = lambda a: f"{a['name']}, {a['kind']} in {a['lang']}{', ' + a['version'] if a['version'] else ''}. {a['text']} The picture shows the real app on a giant screen standing in the desert.{ON_SCREEN.get(a['name'], '')}"
     L: list[str] = []
     L += centered(f'<a href="{FILM}">' + picture("hero", look.ALT["hero"]) + "</a>")
-    L += centered("I freelance as a <b>Forward Deployed Engineer</b> with BMYTech.<br>",
+    L += centered("I am a <b>freelance developer</b> with BMYTech, aiming for <b>Forward Deployed Engineer</b>.<br>",
                   "That means I build the software next to the people who will use it.<br>",
                   f"I have shipped {in_words(len(apps))} apps, and I rebuild hard things from scratch to learn how they work.")
     places = [("how-i-work", "How I work"), ("apps", "Apps"), ("from-scratch", "From scratch"), ("toolkit", "Toolkit"), ("the-year", "The year"), ("plain-text", "Plain text")]
@@ -403,7 +403,7 @@ def main() -> int:
 
     # ---- the same page for screen readers and search
     months = by_month(days)
-    L += ['<details id="plain-text">', "<summary><b>Read this page as plain text</b></summary>", "", "#### Mazy, Forward Deployed Engineer", "",
+    L += ['<details id="plain-text">', "<summary><b>Read this page as plain text</b></summary>", "", "#### Mazy, freelance developer, aiming for Forward Deployed Engineer", "",
           "I go where the problem is, build the fix, and stay until it works. I freelance with BMYTech, "
           "building the software next to the people who will use it.", "",
           "- B.Tech in Computer Science (AI & ML), class of 2027", "- AWS Certified Solutions Architect – Associate", "- Kerala, India", "",
