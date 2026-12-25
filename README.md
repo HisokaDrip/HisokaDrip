@@ -52,9 +52,10 @@ I have shipped six apps, and I rebuild hard things from scratch to learn how the
 </p>
 
 <details>
-<summary><b>32 more projects</b></summary>
+<summary><b>33 more projects</b></summary>
 <br>
 
+- **[takt](https://github.com/HisokaDrip/takt)** · Go · Offline cron and recurring-schedule conflict workbench in zero-dependency Go: DST audit, maintenance-window checks, timeline UI, and schedule diff
 - **[prompt-eval-diff](https://github.com/HisokaDrip/prompt-eval-diff)** · Python · Offline LLM prompt and eval regression diff viewer with deterministic graders, CI gates, and a local web UI
 - **[parapet](https://github.com/HisokaDrip/parapet)** · JavaScript · Offline AWS IAM policy auditor, privilege-escalation graph explorer, simulator, and diff workbench in zero-dependency Node.js
 - **[ClipHeist](https://github.com/HisokaDrip/ClipHeist)** · JavaScript · Paste a long video, get vertical clips with captions for YouTube Shorts and Instagram Reels. Windows app.
@@ -159,11 +160,11 @@ I go where the problem is, build the fix, and stay until it works. I freelance w
 #### The last 12 months
 
 <!-- numbers -->
-As of 24 December 2026: 680 contributions, 61 public repos, 6 apps. Longest run of days in a row: 32. Busiest day: 3 November 2026, with 54.
+As of 25 December 2026: 689 contributions, 62 public repos, 6 apps. Longest run of days in a row: 32. Busiest day: 3 November 2026, with 54.
 
-By month: April 2026 5, May 2026 1, July 2026 2, October 2026 127, November 2026 341, December 2026 204.
+By month: April 2026 5, May 2026 1, July 2026 2, October 2026 127, November 2026 341, December 2026 213.
 
-Languages: Python 35%, JavaScript 17%, C# 17%, Rust 8%, Go 7%, TypeScript 5%, other 11%.
+Languages: Python 34%, JavaScript 18%, C# 16%, Go 9%, Rust 8%, TypeScript 4%, other 11%.
 <!-- /numbers -->
 
 </details>
