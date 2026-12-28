@@ -160,9 +160,9 @@ I go where the problem is, build the fix, and stay until it works. I freelance w
 #### The last 12 months
 
 <!-- numbers -->
-As of 25 December 2026: 689 contributions, 62 public repos, 6 apps. Longest run of days in a row: 32. Busiest day: 3 November 2026, with 54.
+As of 28 December 2026: 696 contributions, 62 public repos, 6 apps. Longest run of days in a row: 32. Busiest day: 3 November 2026, with 54.
 
-By month: April 2026 5, May 2026 1, July 2026 2, October 2026 127, November 2026 341, December 2026 213.
+By month: April 2026 5, May 2026 1, July 2026 2, October 2026 127, November 2026 341, December 2026 220.
 
 Languages: Python 34%, JavaScript 18%, C# 16%, Go 9%, Rust 8%, TypeScript 4%, other 11%.
 <!-- /numbers -->
