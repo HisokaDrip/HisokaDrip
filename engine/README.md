@@ -1,47 +1,40 @@
 # How this page is made
 
-There is no stock art here and no game engine. The city, the person and the light are worked out from numbers by two small C programs in this folder.
+There is no stock art and no game engine here. The desert, the planet, the rover and the light are all worked out from numbers by the small C program in this folder.
 
-### 1. A city with a power grid
+### 1. The wind builds the dunes
 
-<img src="../assets/render/making-city.avif" width="100%" alt="The same view of the city four times: without power, only the lights, every light in the colour of its switch, and the finished picture">
+<img src="dunes.png" width="100%" alt="The finished dunes from above: long winding ridges of sand, bright where the sand is high">
 
-`town.py` lays out the streets, towers, signs and lamps. Every light in the city hangs on one of 30 switches. `city.c` follows rays of light through it and films everything at once: with power, without power, and with only his lamp.
+`dunes.c` starts with a flat bed of sand and lets the wind move it, one small slab at a time: pick up, hop, land, slide. After a few hundred rounds the sand has gathered into long winding ridges, gentle on one side and steep on the other, the way real dunes do. This is the result, seen from above.
 
-From the top left: the city without power, the lights alone, which light hangs on which switch, and the finished picture.
+### 2. The sand gets smooth, the crests stay sharp
 
-### 2. Someone with a lamp
+`terrain.py` turns that rough bed into a height map. It wraps around at its edges, which is why the film at the top of the page can loop without a cut.
 
-<img src="../assets/render/making-person.avif" width="100%" alt="The person four times: a skeleton of dots and lines, the finished shape in rainbow colours, painted in city light, and painted in the light of his lamp">
+### 3. A camera flies over it
 
-`person.c` starts with a handful of joints. The coat and the scarf are real cloth: a net of small weights that hangs, swings and folds in the wind. `person.py` paints the result with flat colours and lines, like a drawing. The same movement is painted twice, once in city light and once in the light of the lamp.
+<img src="../assets/render/kit-dusk.avif" width="100%" alt="The six-wheeled rover from the side at dusk, with crates on the back and a dish on the roof, in front of a giant ringed planet">
 
-### 3. Cut together
-
-`shots.py` films every place on the page: the pharmacy, the crossing, the canal, the train, the sunrise. `../tools/look.py` cuts the pictures together, sets the words and draws everything that moves. When the power goes out, the page only switches between two pictures, one street at a time. That is why a 16 second scene is about one megabyte.
-
-If your GitHub is in light mode, you see the same city in the morning.
+`engine.c` follows a ray of light for every point of every frame. It works out the shadows, the ripples, the haze, the dust behind the wheels, the rover (`rover.h`), the ringed planet, and the app screens standing in the sand (`screen.h`). The strings on Strum's screen are laid on top by `../tools/look.py` with the same curve the app uses, so they can move. The film is 360 frames long and takes about half an hour on two processor cores.
 
 ### 4. The year is real
 
-One building for every week, one lit window for every contribution. GitHub's own servers draw it again every morning.
+`year.py` turns every day of commits into a pile of sand, parks the rover at today, and films it again each morning on GitHub's own servers.
 
-### 5. The project cards are recordings
+### 5. The letters are cut into stone
+
+`stone.py` carves the line by Miyamoto Musashi and passes a lamp over it.
+
+### 6. The project cards are recordings
 
 `../demos/` holds what the real programs did when I ran them: the sudoku solver's wrong turns, the crashes of the Raft servers, the training run of the small GPT. `../tools/demos.py` draws them.
 
 ## Try it
 
 ```
-pip install numpy pillow opencv-python-headless fonttools brotli skia-python
-cd engine
-npm install @fontsource/saira-extra-condensed @fontsource/dela-gothic-one @fontsource/zen-antique @fontsource/yuji-boku @fontsource/rocknroll-one
-python3 shots.py roof him      # the scene at the top, about 20 minutes on two processor cores
-python3 ../tools/look.py hero  # cut it together
+pip install numpy pillow
+python3 engine/film.py stills air     # the aerial shots, a few minutes
 ```
 
-You need `gcc`. Without names, `shots.py` films everything. The fonts are listed in `../tools/fonts/LICENSES.txt`.
-
-## The other look
-
-Before this night, the page was a desert. It is still here, in the `desert` branch. **Actions → change the look → Run workflow** brings it back, and the same button brings the city back.
+You need `gcc`, and `ffmpeg` for the films. Fonts are listed in `../tools/fonts/LICENSES.txt`.
