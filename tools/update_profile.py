@@ -26,7 +26,6 @@ from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "engine"))
 import kit  # noqa: E402
 import look  # noqa: E402
 
@@ -35,7 +34,6 @@ README = ROOT / "README.md"
 OWNER = "HisokaDrip"
 SITE = f"https://github.com/{OWNER}"
 LIVE = f"https://raw.githubusercontent.com/{OWNER}/{OWNER}/live"
-FILM = f"https://raw.githubusercontent.com/{OWNER}/{OWNER}/main/assets/render/film-dusk.avif"
 
 # Apps people can install, in the order they are shown.
 APPS = [
@@ -53,8 +51,6 @@ APPS = [
      "Windows 11 performance tweaks that adapt to your hardware, with one-click rollback."),
 ]
 BIG = {"Strum", "SpaceGoat"}  # these get a picture as wide as the page
-# what else there is to see on the screen, for people who listen to the page
-ON_SCREEN = {"Strum": " On the screen, one request splits into three glowing strings, one for each AI model at work, and they join again into one answer."}
 
 # From-scratch projects with a recorded run in demos/, and what the reader is looking at.
 PROJECTS = {
@@ -310,16 +306,6 @@ def in_words(n: int) -> str:
     return ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine")[n] if n < 10 else str(n)
 
 
-def film_year(days, out: Path) -> dict | None:
-    """Film the year with the engine. If anything goes wrong, the page keeps the last good pictures."""
-    try:
-        import year
-        return year.film(days, kit.RENDER_LIVE)
-    except Exception as e:  # noqa: BLE001
-        print(f"the year could not be filmed today: {e!r}", file=sys.stderr)
-        return None
-
-
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="live", help="folder for the pictures that change")
@@ -352,8 +338,7 @@ def main() -> int:
     # ---- pictures
     if args.fixed:
         look.build_fixed()
-    marks = film_year(days, out)
-    stats = dict(total=total, longest=longest, repos=len(repos), apps=len(apps), peak=f"{peak} on {pd.day} {kit.MONTHS[pd.month - 1]}", marks=marks)
+    stats = dict(days=days, total=total, longest=longest, repos=len(repos), apps=len(apps), peak=f"{peak} on {pd.day} {kit.MONTHS[pd.month - 1]}")
 
     def save(mode: str, name: str, svg: str) -> None:
         (out / mode).mkdir(parents=True, exist_ok=True)
@@ -362,21 +347,20 @@ def main() -> int:
     for p in kit.THEMES:
         m = p["mode"]
         for end, phone in look.SIZES:
-            if marks:
-                save(m, f"year{end}", look.year(p, stats, phone))
+            save(m, f"year{end}", look.year(p, stats, phone))
             save(m, f"languages{end}", look.languages(p, langs, phone))
             for a in big:
                 save(m, f"app-{a['name']}{end}", look.app_wide(p, a, phone))
-        for a in small:
-            save(m, f"app-{a['name']}", look.app_card(p, a))
-        for n in projects:
-            save(m, f"project-{n}", look.project_card(p, n, PROJECTS[n][0], lang_label(by[n]["language"]), by[n]["pushed"]))
+            for a in small:
+                save(m, f"app-{a['name']}{end}", look.app_card(p, a, phone))
+            for n in projects:
+                save(m, f"project-{n}{end}", look.project_card(p, n, PROJECTS[n][0], lang_label(by[n]["language"]), by[n]["pushed"], phone))
 
     # ---- words
     link = lambda n, inner: f'<a href="{SITE}/{n}">{inner}</a>'
-    app_alt = lambda a: f"{a['name']}, {a['kind']} in {a['lang']}{', ' + a['version'] if a['version'] else ''}. {a['text']} The picture shows the real app on a giant screen standing in the desert.{ON_SCREEN.get(a['name'], '')}"
+    app_alt = lambda a: f"{a['name']}, {a['kind']} in {a['lang']}{', ' + a['version'] if a['version'] else ''}. {a['text']} {look.PLACE.get(a['name'], '')}"
     L: list[str] = []
-    L += centered(f'<a href="{FILM}">' + picture("hero", look.ALT["hero"]) + "</a>")
+    L += centered(f'<a href="#how-i-work">' + picture("hero", look.ALT["hero"]) + "</a>")
     L += centered("I am a <b>freelance developer</b> with BMYTech, aiming for <b>Forward Deployed Engineer</b>.<br>",
                   "That means I build the software next to the people who will use it.<br>",
                   f"I have shipped {in_words(len(apps))} apps, and I rebuild hard things from scratch to learn how they work.")
@@ -386,19 +370,18 @@ def main() -> int:
     L += heading("apps", "apps")
     for a in big:
         L += centered(link(a["name"], picture("app-" + a["name"], app_alt(a), LIVE)))
-    L += centered(*[link(a["name"], picture("app-" + a["name"], app_alt(a), LIVE, phone=False, width="412")) for a in small])
+    L += centered(*[link(a["name"], picture("app-" + a["name"], app_alt(a), LIVE, width="412")) for a in small])
     L += heading("projects", "from-scratch")
-    L += centered(*[link(n, picture("project-" + n, f"{n}. {PROJECTS[n][0]} {PROJECTS[n][1]}", LIVE, phone=False, width="412")) for n in projects])
+    L += centered(*[link(n, picture("project-" + n, f"{n}. {PROJECTS[n][0]} {PROJECTS[n][1]}", LIVE, width="412")) for n in projects])
     if rest:
         L += ["<details>", f"<summary><b>{len(rest)} more projects</b></summary>", "<br>", ""]
         L += [f"- **[{md_escape(r['name'])}]({SITE}/{r['name']})** · {lang_label(r['language'])} · {md_escape(r['description'])}" for r in rest]
         L += ["", "</details>", ""]
     L += heading("tools", "toolkit") + centered(picture("tools", look.tools_alt()))
     L += heading("year", "the-year")
-    L += centered(picture("year", "The last 12 months as a desert at sunset. Every day with commits is a pile of sand, taller on busier days. "
-                                  "The picture is redrawn every day; the numbers are in the plain text version below.", LIVE))
+    L += centered(picture("year", look.year_alt(), LIVE))
     L += centered(picture("languages", "Languages across my public repos. The shares are in the plain text version below.", LIVE))
-    L += centered(picture("stone", look.ALT["stone"]))
+    L += centered(picture("quote", look.ALT["quote"]))
     L += centered(f'<a href="{SITE}/{OWNER}/tree/main/engine">' + picture("footer", look.ALT["footer"]) + "</a>")
 
     # ---- the same page for screen readers and search
@@ -425,7 +408,7 @@ def main() -> int:
     if args.readme or still(new) != still(old) or (today.weekday() == 0 and new != old):
         README.write_text(new, encoding="utf-8")
         print("README.md written")
-    print(f"repos={len(repos)} apps={len(apps)} projects={len(projects)} more={len(rest)} contributions={total} longest={longest} year={'filmed' if marks else 'kept'} langs={langs}")
+    print(f"repos={len(repos)} apps={len(apps)} projects={len(projects)} more={len(rest)} contributions={total} longest={longest} langs={langs}")
     return 0
 
 
