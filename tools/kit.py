@@ -108,34 +108,36 @@ def data_uri(path: Path) -> str:
     return f"data:{mime};base64," + base64.b64encode(path.read_bytes()).decode()
 
 
-def wrap(doc: Doc, text: str, fam, wt, size, maxw, max_lines=9) -> list[str]:
-    lines, cur = [], ""
-    for w_ in " ".join(text.split()).split(" "):
-        trial = w_ if not cur else f"{cur} {w_}"
-        if doc.tw(trial, fam, wt, size) <= maxw:
-            cur = trial
-        else:
-            if cur:
-                lines.append(cur)
-            cur = w_
-    if cur:
-        lines.append(cur)
-    # share the last two lines more evenly, so no word is left alone
-    if 2 <= len(lines) <= max_lines and doc.tw(lines[-1], fam, wt, size) < maxw * 0.45:
-        ws, best = (lines[-2] + " " + lines[-1]).split(" "), None
-        for k in range(1, len(ws)):
-            a, b = " ".join(ws[:k]), " ".join(ws[k:])
-            wa, wb = doc.tw(a, fam, wt, size), doc.tw(b, fam, wt, size)
-            if max(wa, wb) <= maxw and (best is None or abs(wa - wb) < best[0]):
-                best = (abs(wa - wb), a, b)
-        if best:
-            lines[-2:] = [best[1], best[2]]
-    if len(lines) > max_lines:
-        last = " ".join(lines[max_lines - 1:])
-        while doc.tw(last + "…", fam, wt, size) > maxw and " " in last:
+def wrap(doc: "Doc", text: str, fam: str, wt: int, size: float, width: float, lines: int = 9) -> list[str]:
+    """Break a text into lines of about the same length, in as few lines as fit."""
+    words = text.split()
+
+    def fill(limit: float) -> list[str]:
+        out, line = [], ""
+        for w in words:
+            t = f"{line} {w}".strip()
+            if line and doc.tw(t, fam, wt, size) > limit:
+                out.append(line)
+                line = w
+            else:
+                line = t
+        return out + [line]
+
+    best = fill(width)
+    if len(best) > lines:  # too long: cut it, rather than draw over something
+        last = " ".join(best[lines - 1:])
+        while doc.tw(last + "…", fam, wt, size) > width and " " in last:
             last = last.rsplit(" ", 1)[0]
-        lines = lines[: max_lines - 1] + [last.rstrip(" ,;:-—") + "…"]
-    return lines
+        return best[:lines - 1] + [last.rstrip(" ,;:-—") + "…"]
+    lo, hi = max(doc.tw(w, fam, wt, size) for w in words), width
+    for _ in range(18):  # the narrowest column that still needs no extra line
+        mid = (lo + hi) / 2
+        got = fill(mid)
+        if len(got) == len(best):
+            hi, best = mid, got
+        else:
+            lo = mid
+    return best
 
 
 # ---- animation. The plain attribute is always the finished picture, so a viewer without animation still sees it whole.

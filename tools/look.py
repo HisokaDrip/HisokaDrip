@@ -274,8 +274,8 @@ def hero(p: dict, phone=False) -> str:
     if phone:
         b.append(fade(doc, "#05080f" if not day else "#f7fafc", 0, 400, 0, 560, [(0, 0), (.45, .72 if not day else .86), (1, .92 if not day else .98)], (0, 400, w, 160)))
         s1 = fit(doc, TITLE, "title", 700, 318, .10)
-        b.append(doc.text(24, 494, TITLE, "title", 700, s1, p["text"] if day else "#f4f9fc", ls=s1 * .10) + doc.text(24, 518, AIM, "sans", 500, 17.2, p["hud"] if day else "#ffc27a") + doc.text(24, 541, FACTS, "sans", 500, 13.6, p["dim"] if day else "#b9cad8"))
-    x, y, s = (w / 2, 455, 19) if phone else (w / 2 + 6, 470, 21)
+        b.append(doc.text(24, 494, TITLE, "title", 700, s1, p["text"] if day else "#f4f9fc", ls=s1 * .10) + doc.text(24, 519, AIM, "sans", 500, 18.2, p["hud"] if day else "#ffc27a") + doc.text(24, 543, FACTS, "sans", 500, 15.4, p["dim"] if day else "#b9cad8"))
+    x, y, s = (w / 2, 455, 20.5) if phone else (w / 2 + 6, 470, 21)
     for line, a, c in SAY:
         b.append(f'<g class="{t.seen([(a, c)])}">' + caption(doc, x, y, line, s) + "</g>")
     b.append(f'<g class="{t.never()}">' + caption(doc, x, y, "I go where the problem is, build the fix, and stay until it works." if not phone else "I go, I build, I stay until it works.", 17 if not phone else 17) + "</g>")
@@ -295,7 +295,7 @@ HEADINGS = {
     "apps": ("第二話", "灯り", "Apps", "free to download, with the source"),
     "projects": ("第三話", "ゼロから", "From scratch", "every screen below is a real run"),
     "tools": ("第四話", "路線図", "Toolkit", "the lines I ride"),
-    "year": ("第五話", "夜景", "The year", "one lit window for every contribution"),
+    "year": ("第五話", "夜景", "The year", "one lit window per contribution"),
 }
 
 
@@ -312,7 +312,7 @@ def heading(p: dict, key: str, phone=False) -> str:
     doc = Doc(w, h, p)
     doc.css = CALM
     t = Reel(doc, 9)
-    ks, ts, ss = (43, 29, 15) if phone else (56, 36, 16)
+    ks, ts, ss = (43, 29, 16.5) if phone else (56, 36, 16)
     title = title.upper()
     kw = doc.tw(kanji, "mincho", 800, ks, 2)
     tw = max(doc.tw(title, "title", 700, ts, ts * .09), doc.tw(sub, "sans", 400, ss))
@@ -330,7 +330,7 @@ def heading(p: dict, key: str, phone=False) -> str:
     b.append(f'<g class="{t.move([(0, 0, -14), (.55, 0, top + 6), (9, 0, top + 6)])}"><circle class="{t.seen([(0, .62)])}" cx="{f(cx)}" cy="0" r="11" fill="url(#{glow})"/></g>')
     b.append(f'<path class="{t.dash([(0, 100), (.5, 100), (.85, 0), (9, 0)])}" d="M{f(cx)},{f(top - 2)}V{f(base + 8)}" pathLength="100" stroke="{p["hud"]}" stroke-width="1.8" stroke-dasharray="100 100"/>')
     on = t.fade([(0, .28), (.62, .28), (.63, 1), (.70, .45), (.76, 1), (5.9, 1), (5.92, .62), (5.99, 1), (9, 1)], 1, "step-end")
-    b.append(f'<g class="{on}">' + doc.text(x, base, kanji, "mincho", 800, ks, p["text"], ls=2) + doc.text(x + 2, top - (4 if phone else 6), ep, "gothic", 700, 11.5 if phone else 12.5, p["hud"], ls=2)
+    b.append(f'<g class="{on}">' + doc.text(x, base, kanji, "mincho", 800, ks, p["text"], ls=2) + doc.text(x + 2, top - (4 if phone else 6), ep, "gothic", 700, 13 if phone else 12.5, p["hud"], ls=2)
              + doc.text(x + kw + gap, base - (24 if phone else 28), title, "title", 700, ts, p["text"], ls=ts * .09) + doc.text(x + kw + gap + 1, base - 1, sub, "sans", 400, ss, p["dim"]) + "</g>")
     doc.add(*b)
     return doc.render(heading_alt(key))
@@ -404,8 +404,8 @@ def work(p: dict, phone=False) -> str:
             doc.defs.append(f'<clipPath id="{cid}"><path d="M0,{top0}L{w},{top1}V{y + ih - 8 - max(tilt, 0)}L0,{y + ih - 8 - max(-tilt, 0)}Z"/></clipPath>')
             b.append(f'<g clip-path="url(#{cid})"><image href="{pic(f"work-{key}-phone")}" x="0" y="{y}" width="{w}" height="{ih}" preserveAspectRatio="xMidYMid slice"/>{_scene(doc, t, key, True, 0, y, 1)}</g>')
             b.append(doc.text(4, y + ih + 34, str(i + 1), "title", 700, 44, p["hud"]) + doc.text(38, y + ih + 23, title.upper(), "title", 700, 24, p["text"], ls=1.6))
-            for j, l in enumerate(wrap(doc, s, "sans", 400, 15.5, w - 46, 2)):
-                b.append(doc.text(38, y + ih + 45 + j * 21, l, "sans", 400, 15.5, p["dim"]))
+            for j, l in enumerate(wrap(doc, s, "sans", 400, 17.4, w - 40, 2)):
+                b.append(doc.text(38, y + ih + 47 + j * 22.5, l, "sans", 400, 17.4, p["dim"]))
         doc.add(*b)
         return doc.render("How I work")
     w, h, n, slant, gut = W, 452, 4, 17, 3.2
@@ -550,6 +550,9 @@ def app_wide(p: dict, a: dict, phone=False) -> str:
     doc.css = CALM
     name = a["name"]
     ih = 236 if phone else h
+    if phone:  # the text on phones is larger, so the card is as tall as its text
+        told = wrap(doc, a["text"], "sans", 400, 17.2, w - 44, 6)
+        doc.h = h = round(ih + 66 + len(told) * 24 + 32)
     day = p["mode"] == "light"
     b = [f'<rect width="{w}" height="{h}" fill="{p["panel"]}"/><g clip-path="url(#{doc.clip(0, 0, w, ih)})"><image href="{pic(("day-" if day else "app-") + name + ("-phone" if phone else ""))}" width="{w}" height="{ih}" preserveAspectRatio="none"/>']
     if name == "Strum":
@@ -560,10 +563,10 @@ def app_wide(p: dict, a: dict, phone=False) -> str:
     if phone:
         b.append(fade(doc, p["panel"], 0, ih - 40, 0, ih, [(0, 0), (1, 1)], (0, ih - 40, w, 41)))
         b.append(doc.text(22, ih + 34, name, "title", 700, 33, p["text"], ls=.6))
-        for i, l in enumerate(wrap(doc, a["text"], "sans", 400, 15.5, w - 44, 5)):
-            b.append(doc.text(22, ih + 63 + i * 22, l, "sans", 400, 15.5, p["dim"]))
-        b.append(chips(doc, 22, h - 22, [(a["kind"], None), (a["lang"], lang_color(a["lang"], p))], 14))
-        b.append(arrow(doc, w - 22, h - 22, a["version"] or "Open", p["hud"], 15))
+        for i, l in enumerate(told):
+            b.append(doc.text(22, ih + 64 + i * 24, l, "sans", 400, 17.2, p["dim"]))
+        b.append(chips(doc, 22, h - 22, [(a["kind"], None), (a["lang"], lang_color(a["lang"], p))], 15.6))
+        b.append(arrow(doc, w - 22, h - 22, a["version"] or "Open", p["hud"], 16.6))
     else:
         ink, sub, words_, veil = (p["text"], p["hud"], "#23303e", [(0, .97), (.60, .90), (1, 0)]) if day else ("#f6fafc", "#ffc27a", "#dde7ee", [(0, .93), (.62, .80), (1, 0)])
         b.append(fade(doc, "#f7fafc" if day else "#04070d", 0, 0, 452, 0, veil, (0, 0, 452, h)))
@@ -617,7 +620,18 @@ def _train(doc: Doc, w, ih, day=False) -> str:
     return "".join(out)
 
 
-def app_card(p: dict, a: dict) -> str:
+def small(doc: Doc, b: list, p: dict, ih: float, name: str, text: str, top: float) -> tuple[list, float, float, float]:
+    """A card for phones: the same picture, a narrower card, larger words."""
+    k = 340 / 408
+    told = wrap(doc, text, "sans", 400, 15.4, 340 - 40, 4)
+    y = ih * k + top
+    doc.w, doc.h = 340, round(y + 25 + (len(told) - 1) * 21 + 50)
+    b = [f'<rect width="340" height="{doc.h}" fill="{p["panel"]}"/><g transform="scale({k:.5f})">', *b, "</g>", doc.text(20, y, name, "title", 700, 26, p["text"], ls=.4)]
+    b += [doc.text(20, y + 25 + i * 21, l, "sans", 400, 15.4, p["dim"]) for i, l in enumerate(told)]
+    return b, 340, doc.h, y
+
+
+def app_card(p: dict, a: dict, phone=False) -> str:
     w, ih, h = 408, 214, 344
     doc = Doc(w, h, p)
     doc.css = CALM
@@ -645,11 +659,15 @@ def app_card(p: dict, a: dict) -> str:
             b.append(f'<circle cx="{f(x)}" cy="{f(y)}" r="7" fill="url(#{halo(doc, r.choice(["#5ff0c0", "#ffc46a", "#8fe9ff"]))})"><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.06;.4;.46;1" dur="{r.uniform(2.2, 5):.1f}s" begin="{-r.uniform(0, 4):.1f}s" repeatCount="indefinite"/></circle>')
     deep = 14 if name == "SpaceGoat-Mobile" else 30
     b.append("</g>" + fade(doc, p["panel"], 0, ih - deep, 0, ih, [(0, 0), (1, 1)], (0, ih - deep, w, deep + 1)))
-    b.append(doc.text(22, ih + 28, name, "title", 700, 27, p["text"], ls=.4))
-    for i, l in enumerate(wrap(doc, a["text"], "sans", 400, 14.6, w - 44, 3)):
-        b.append(doc.text(22, ih + 53 + i * 20, l, "sans", 400, 14.6, p["dim"]))
-    b.append(chips(doc, 22, h - 18, [(a["kind"], None), (a["lang"], lang_color(a["lang"], p))], 13))
-    b.append(arrow(doc, w - 22, h - 18, a["version"] or "Open", p["hud"], 13.5))
+    foot = [(a["kind"], None), (a["lang"], lang_color(a["lang"], p))]
+    if phone:
+        b, w, h, y = small(doc, b, p, ih, name, a["text"], 30)
+        b += [chips(doc, 20, h - 18, foot, 14), arrow(doc, w - 20, h - 18, a["version"] or "Open", p["hud"], 14.6)]
+    else:
+        b.append(doc.text(22, ih + 28, name, "title", 700, 27, p["text"], ls=.4))
+        for i, l in enumerate(wrap(doc, a["text"], "sans", 400, 14.6, w - 44, 3)):
+            b.append(doc.text(22, ih + 53 + i * 20, l, "sans", 400, 14.6, p["dim"]))
+        b += [chips(doc, 22, h - 18, foot, 13), arrow(doc, w - 22, h - 18, a["version"] or "Open", p["hud"], 13.5)]
     b.append(edge(w, h) if p["mode"] == "dark" else edge(w, h, col="#1a2a3a", op=.16))
     cid = doc.clip(0, 0, w, h, 10)
     doc.add(f'<g clip-path="url(#{cid})">', *b, "</g>")
@@ -658,12 +676,11 @@ def app_card(p: dict, a: dict) -> str:
 
 # ---------------------------------------------------------------- from scratch: a wall of monitors
 
-def project_card(p: dict, name: str, text: str, lang: str, pushed: str | None) -> str:
+def project_card(p: dict, name: str, text: str, lang: str, pushed: str | None, phone=False) -> str:
     w, ih, h = 408, demos.H, 322
     doc = Doc(w, h, p)
-    cid = doc.clip(0, 0, w, h, 10)
     dark = p["mode"] == "dark"
-    b = [f'<g clip-path="url(#{cid})"><rect width="{w}" height="{h}" fill="{p["panel"]}"/><rect width="{w}" height="{ih}" fill="{p["inset"]}"/>']
+    b = [f'<rect width="{w}" height="{h}" fill="{p["panel"]}"/><rect width="{w}" height="{ih}" fill="{p["inset"]}"/>']
     # the glass of the monitor: a soft light in the middle, fine lines, a band that rolls down now and then
     gid = doc.uid("g")
     doc.defs.append(f'<radialGradient id="{gid}" cx=".5" cy=".42" r=".75"><stop offset="0" stop-color="{"#17324a" if dark else "#ffffff"}" stop-opacity="{.62 if dark else .8}"/><stop offset="1" stop-color="{"#070b11" if dark else "#dfe7ee"}" stop-opacity="0"/></radialGradient>')
@@ -675,9 +692,6 @@ def project_card(p: dict, name: str, text: str, lang: str, pushed: str | None) -
     doc.css += f"@keyframes roll{{0%{{transform:translateY(-60px)}}55%,100%{{transform:translateY({ih}px)}}}}.roll{{transform:translateY(-60px);animation:roll 7s steps(64) infinite}}@media (prefers-reduced-motion:reduce){{.roll{{animation:none}}}}"
     b.append(f'<g class="roll">' + fade(doc, "#9fd6ea" if dark else "#0a6f78", 0, 0, 0, 56, [(0, 0), (.85, .055), (1, 0)], (0, 0, w, 56)) + "</g>")
     b.append(f'<path d="M0,{ih + 0.5}H{w}" stroke="{p["line"]}"/>')
-    b.append(doc.text(22, ih + 35, name, "title", 700, 25, p["text"], ls=.4))
-    for i, l in enumerate(wrap(doc, text, "sans", 400, 14.6, w - 44, 2)):
-        b.append(doc.text(22, ih + 60 + i * 20, l, "sans", 400, 14.6, p["dim"]))
     when = ""
     if pushed:
         try:
@@ -685,11 +699,17 @@ def project_card(p: dict, name: str, text: str, lang: str, pushed: str | None) -
             when = f"Updated {MONTHS[d.month - 1]} {d.year}"
         except ValueError:
             pass
-    b.append(chips(doc, 22, h - 18, [(lang, lang_color(lang, p))] + ([(when, None)] if when else []), 13))
-    b.append(arrow(doc, w - 22, h - 18, "Read the code", p["hud"], 13.5))
-    b.append("</g>")
+    foot = [(lang, lang_color(lang, p))] + ([(when, None)] if when else [])
+    if phone:
+        b, w, h, y = small(doc, b, p, ih, name, text, 34)
+        b += [chips(doc, 20, h - 18, foot, 14), arrow(doc, w - 20, h - 18, "Code", p["hud"], 14.6)]
+    else:
+        b.append(doc.text(22, ih + 35, name, "title", 700, 25, p["text"], ls=.4))
+        for i, l in enumerate(wrap(doc, text, "sans", 400, 14.6, w - 44, 2)):
+            b.append(doc.text(22, ih + 60 + i * 20, l, "sans", 400, 14.6, p["dim"]))
+        b += [chips(doc, 22, h - 18, foot, 13), arrow(doc, w - 22, h - 18, "Read the code", p["hud"], 13.5)]
     b.append(edge(w, h) if dark else edge(w, h, col="#1a2a3a", op=.16))
-    doc.add(*b)
+    doc.add(f'<g clip-path="url(#{doc.clip(0, 0, w, h, 10)})">', *b, "</g>")
     return doc.render(name, text)
 
 
@@ -797,9 +817,9 @@ def tools(p: dict, phone=False) -> str:
             st.append(ring(x - dx, y - dy, c, num[n]) + ring(x + dx, y + dy, oc, num[o]))
         else:
             st.append(ring(x, y, c, num[n]))
-    big, small = (15.5, 13) if phone else (16, 13)
+    big, small_ = (16.4, 13.8) if phone else (16, 13)
     bold = lambda x, y, s, a="middle", col=None: doc.text(x, y, s, "sans", 600, big, col or p["text"], anchor=a)
-    note = lambda x, y, s, a="middle": doc.text(x, y, s, "sans", 400, small, p["dim"], anchor=a)
+    note = lambda x, y, s, a="middle": doc.text(x, y, s, "sans", 400, small_, p["dim"], anchor=a)
     for n, (dx, dy, a) in lab.items():
         x, y = S[n]
         extra = {"Kotlin": "Android apps", "C#": "Windows apps"}.get(n)
@@ -984,15 +1004,15 @@ def year(p: dict, st: dict, phone=False) -> str:
         seen_m.add(m)
         x = pad + (i + .5) * pitch
         if int(q[0][2][8:10]) <= 7 and x - last > 30 and x < w - 22:
-            b.append(doc.text(x, ground + (26 if phone else 22), MONTHS[int(m[5:]) - 1], "sans", 600, 13.5 if phone else 12.5, c_["sub"], anchor="middle", extra=f' paint-order="stroke" stroke="{c_["deep"]}" stroke-width="3" stroke-opacity=".75"'))
+            b.append(doc.text(x, ground + (26 if phone else 22), MONTHS[int(m[5:]) - 1], "sans", 600, 15 if phone else 12.5, c_["sub"], anchor="middle", extra=f' paint-order="stroke" stroke="{c_["deep"]}" stroke-width="3" stroke-opacity=".75"'))
             last = x
     # words
     total = f"{st['total']:,}"
     facts = [(str(st["longest"]), "days in a row, my best"), (str(st["repos"]), "public repos"), (str(st["apps"]), "apps shipped")]
     if phone:
-        b.append(doc.text(22, 74, total, "title", 700, 62, c_["ink"], ls=1) + doc.text(24, 100, "contributions in 12 months", "sans", 500, 16, c_["sub"]))
+        b.append(doc.text(22, 74, total, "title", 700, 62, c_["ink"], ls=1) + doc.text(24, 101, "contributions in 12 months", "sans", 500, 17.6, c_["sub"]))
         for i, (n, s_) in enumerate(facts):
-            b.append(doc.text(24, 132 + i * 23, n, "title", 700, 19, c_["hot"]) + doc.text(56, 132 + i * 23, s_, "sans", 500, 15, c_["soft"]))
+            b.append(doc.text(24, 134 + i * 25, n, "title", 700, 21, c_["hot"]) + doc.text(60, 134 + i * 25, s_, "sans", 500, 16.6, c_["soft"]))
     else:
         b.append(doc.text(34, 88, total, "title", 700, 72, c_["ink"], ls=1) + doc.text(37, 116, "contributions in the last 12 months", "sans", 500, 16, c_["sub"]))
         for i, (n, s_) in enumerate(facts):
@@ -1000,10 +1020,11 @@ def year(p: dict, st: dict, phone=False) -> str:
     pk = max(range(nw), key=lambda i: tops[i][2])
     px, py, _ = tops[pk]
     lab = st["peak"]
-    lw = doc.tw(lab, "sans", 600, 13) + 20
+    ls_ = 15 if phone else 13
+    lw = doc.tw(lab, "sans", 600, ls_) + 20
     lx = min(max(px - lw / 2, 12), w - lw - 12)
     top = py - 36
-    b.append(f'<path d="M{f(px)},{f(py - 2)}V{f(top + 23)}" stroke="{c_["label"]}" stroke-width="1.2"/><rect x="{f(lx)}" y="{f(top)}" width="{f(lw)}" height="24" rx="12" fill="{c_["label"]}"/>' + doc.text(lx + 10, top + 16.6, lab, "sans", 600, 13, c_["on"]))
+    b.append(f'<path d="M{f(px)},{f(py - 2)}V{f(top + 23)}" stroke="{c_["label"]}" stroke-width="1.2"/><rect x="{f(lx)}" y="{f(top)}" width="{f(lw)}" height="24" rx="12" fill="{c_["label"]}"/>' + doc.text(lx + 10, top + (17.2 if phone else 16.6), lab, "sans", 600, ls_, c_["on"]))
     b.append(edge(w, h) if not day else edge(w, h, col="#1a2a3a", op=.16))
     cid = doc.clip(0, 0, w, h, 10)
     doc.add(f'<g clip-path="url(#{cid})">', *b, "</g>")
@@ -1040,7 +1061,7 @@ def languages(p: dict, langs, phone=False) -> str:
             cars.append(f'<circle cx="{f(x + cw * q)}" cy="{y1 + 2}" r="3.6" fill="{"#1c2938" if dark else "#3c4c5b"}"/>')
         x += seg
     b.append('<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -.7;0 0;0 -.4;0 0" dur="1.1s" repeatCount="indefinite"/>' + "".join(cars) + "</g>")
-    size = 15 if phone else 14.5
+    size = 16.6 if phone else 14.5
     rows, xx, yy = [], 0.0, 0
     for name, pc in langs:
         lw = 16 + doc.tw(name, "sans", 500, size) + 6 + doc.tw(f"{pc}%", "sans", 400, size) + (18 if phone else 22)
@@ -1081,8 +1102,8 @@ def quote(p: dict, phone=False) -> str:
     b.append(fade(doc, "#060d17", 0, h - (120 if phone else 104), 0, h, [(0, 0), (.6, .55), (1, .78)], (0, h - 120, w, 120)))
     if phone:
         for i, l in enumerate(QUOTE_EN):
-            b.append(doc.text(w / 2, h - 72 + i * 23, l, "sans", 500, 17, "#f3f8fb", anchor="middle"))
-        b.append(doc.text(w / 2, h - 20, "Miyamoto Musashi, 1645", "sans", 500, 14, "#b9cad7", anchor="middle"))
+            b.append(doc.text(w / 2, h - 74 + i * 25, l, "sans", 500, 18.6, "#f3f8fb", anchor="middle"))
+        b.append(doc.text(w / 2, h - 20, "Miyamoto Musashi, 1645", "sans", 500, 15.6, "#c6d5e0", anchor="middle"))
     else:
         b.append(doc.text(w / 2, h - 52, " ".join(QUOTE_EN), "sans", 500, 19, "#f3f8fb", anchor="middle") + doc.text(w / 2, h - 25, "Miyamoto Musashi, The Book of Five Rings, 1645", "sans", 500, 14, "#b9cad7", anchor="middle"))
     b.append(edge(w, h) if p["mode"] == "dark" else edge(w, h, col="#1a2a3a", op=.16))
@@ -1130,10 +1151,10 @@ def footer(p: dict, phone=False) -> str:
     lines = ("This whole page is drawn by code,", "and it redraws itself every day.")
     if phone:
         b.append(fade(doc, "#171b38", 0, h - 150, 0, h, [(0, 0), (.5, .74), (1, .94)], (0, h - 150, w, 150)))
-        b.append(doc.text(24, h - 88, "つづく", "mincho", 800, 25, "#fff6ea", ls=3) + doc.text(24 + 100, h - 90, "to be continued", "sans", 500, 14, "#ffd9b8"))
+        b.append(doc.text(24, h - 88, "つづく", "mincho", 800, 25, "#fff6ea", ls=3) + doc.text(24 + 100, h - 90, "to be continued", "sans", 500, 15.8, "#ffd9b8"))
         for i, l in enumerate(lines):
-            b.append(doc.text(24, h - 60 + i * 21, l, "sans", 500, 15.5, "#f3eff6"))
-        b.append(arrow(doc, w - 22, h - 14, "See how it is made", "#ffc48f", 14.5))
+            b.append(doc.text(24, h - 61 + i * 22, l, "sans", 500, 17, "#f3eff6"))
+        b.append(arrow(doc, w - 22, h - 14, "See how it is made", "#ffc48f", 16))
     else:
         # painted on the same dark band as in the opening
         b.append('<g transform="translate(50,0) skewY(-1.1)">' + doc.text(0, 170, lines[0], "sans", 500, 19, "#fbf6f4") + doc.text(0, 196, lines[1], "sans", 500, 19, "#fbf6f4")

@@ -351,10 +351,10 @@ def main() -> int:
             save(m, f"languages{end}", look.languages(p, langs, phone))
             for a in big:
                 save(m, f"app-{a['name']}{end}", look.app_wide(p, a, phone))
-        for a in small:
-            save(m, f"app-{a['name']}", look.app_card(p, a))
-        for n in projects:
-            save(m, f"project-{n}", look.project_card(p, n, PROJECTS[n][0], lang_label(by[n]["language"]), by[n]["pushed"]))
+            for a in small:
+                save(m, f"app-{a['name']}{end}", look.app_card(p, a, phone))
+            for n in projects:
+                save(m, f"project-{n}{end}", look.project_card(p, n, PROJECTS[n][0], lang_label(by[n]["language"]), by[n]["pushed"], phone))
 
     # ---- words
     link = lambda n, inner: f'<a href="{SITE}/{n}">{inner}</a>'
@@ -370,9 +370,9 @@ def main() -> int:
     L += heading("apps", "apps")
     for a in big:
         L += centered(link(a["name"], picture("app-" + a["name"], app_alt(a), LIVE)))
-    L += centered(*[link(a["name"], picture("app-" + a["name"], app_alt(a), LIVE, phone=False, width="412")) for a in small])
+    L += centered(*[link(a["name"], picture("app-" + a["name"], app_alt(a), LIVE, width="412")) for a in small])
     L += heading("projects", "from-scratch")
-    L += centered(*[link(n, picture("project-" + n, f"{n}. {PROJECTS[n][0]} {PROJECTS[n][1]}", LIVE, phone=False, width="412")) for n in projects])
+    L += centered(*[link(n, picture("project-" + n, f"{n}. {PROJECTS[n][0]} {PROJECTS[n][1]}", LIVE, width="412")) for n in projects])
     if rest:
         L += ["<details>", f"<summary><b>{len(rest)} more projects</b></summary>", "<br>", ""]
         L += [f"- **[{md_escape(r['name'])}]({SITE}/{r['name']})** · {lang_label(r['language'])} · {md_escape(r['description'])}" for r in rest]
