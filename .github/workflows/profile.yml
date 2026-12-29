@@ -24,7 +24,7 @@ jobs:
 
       - run: pip install --quiet fonttools brotli numpy pillow
 
-      # The dunes never change, so their height map is kept between days.
+      # Only the desert look needs this: its dunes never change, so they are kept between days.
       - uses: actions/cache@v4
         with:
           path: |
@@ -32,7 +32,7 @@ jobs:
             engine/build/streaks.f32
           key: land-${{ hashFiles('engine/dunes.png', 'engine/terrain.py') }}
 
-      - name: Film the year and draw the page
+      - name: Draw the page
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 tools/update_profile.py --out live

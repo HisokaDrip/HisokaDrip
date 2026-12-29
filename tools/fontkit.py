@@ -5,7 +5,7 @@ page or from Google. So each SVG carries its own tiny font: only the letters it
 actually uses, as base64 WOFF2 inside a <style>.
 
 tools/fonts/ holds "master" fonts: Latin, punctuation and the few Japanese
-characters on the stone. They are small and committed, so the daily GitHub
+characters the page uses. They are small and committed, so the daily GitHub
 Action can build pictures without downloading anything.
 
 The licenses are in tools/fonts/LICENSES.txt.
@@ -24,11 +24,13 @@ FONTS_DIR = Path(__file__).resolve().parent / "fonts"
 
 # CSS family name used inside the SVGs -> font file
 FAMILIES = {
-    "display": "michroma",      # big wide titles
-    "wide": "syncopate",        # the line under the name
-    "grotesk": "spacegrotesk",  # card titles
-    "sans": "inter",            # everything you read
-    "mono": "jetbrains",        # code and small labels
+    "title": "panel",         # titles and names
+    "mincho": "shippori",     # Japanese title cards
+    "gothic": "zenkaku",      # small Japanese labels
+    "dot": "dotgothic",       # light boards made of dots
+    "noise": "rocknroll",     # drawn sounds, as in manga
+    "sans": "inter",          # everything you read
+    "mono": "jetbrains",      # code and small labels
 }
 
 
@@ -153,14 +155,16 @@ def build_masters(src_root: Path, japanese: str) -> None:
     import glob
 
     fs = src_root / "node_modules" / "@fontsource"
+    fs_ = lambda pkg, wt: sorted(glob.glob(str(fs / f"{pkg}/files/{pkg}-*-{wt}-normal.woff2")))
+    latin = lambda pkg, wt: sorted(glob.glob(str(fs / f"{pkg}/files/{pkg}-latin*-{wt}-normal.woff2")))
     sources = {
-        ("shippori", 800): sorted(glob.glob(str(fs / "shippori-mincho-b1/files/shippori-mincho-b1-*-800-normal.woff2"))),
-        ("jetbrains", 400): sorted(glob.glob(str(fs / "jetbrains-mono/files/jetbrains-mono-latin*-400-normal.woff2"))),
-        ("jetbrains", 500): sorted(glob.glob(str(fs / "jetbrains-mono/files/jetbrains-mono-latin*-500-normal.woff2"))),
-        ("michroma", 400): sorted(glob.glob(str(fs / "michroma/files/michroma-latin*-400-normal.woff2"))),
-        ("syncopate", 700): sorted(glob.glob(str(fs / "syncopate/files/syncopate-latin*-700-normal.woff2"))),
-        ("spacegrotesk", 500): sorted(glob.glob(str(fs / "space-grotesk/files/space-grotesk-latin*-500-normal.woff2"))),
-        ("spacegrotesk", 600): sorted(glob.glob(str(fs / "space-grotesk/files/space-grotesk-latin*-600-normal.woff2"))),
+        ("panel", 700): latin("saira-semi-condensed", 700),
+        ("shippori", 800): fs_("shippori-mincho-b1", 800),
+        ("zenkaku", 700): fs_("zen-kaku-gothic-new", 700),
+        ("dotgothic", 400): fs_("dotgothic16", 400),
+        ("rocknroll", 400): fs_("rocknroll-one", 400),
+        ("jetbrains", 400): latin("jetbrains-mono", 400),
+        ("jetbrains", 500): latin("jetbrains-mono", 500),
         ("inter", 400): ["/usr/share/fonts/opentype/inter/Inter-Regular.otf"],
         ("inter", 500): ["/usr/share/fonts/opentype/inter/Inter-Medium.otf"],
         ("inter", 600): ["/usr/share/fonts/opentype/inter/Inter-SemiBold.otf"],
@@ -201,3 +205,14 @@ def build_masters(src_root: Path, japanese: str) -> None:
         out = FONTS_DIR / f"{key}-{weight}-00.woff2"
         font.save(str(out))
         print(f"{key} {weight}: {len(parts)} piece(s) -> {out.stat().st_size // 1024} KB")
+
+
+# every Japanese character on the page
+JAPANESE = ("第一二三四五六最終話現場灯路線図夜景明停電千日稽古鍛万錬続駅方面行次止東西南北口道具言語作動場所歩道橋交差点公園前川本町中央終点始発快速各"
+            "珈琲電気修理工房時計自販機販売中冷温営業配達受付地下階段非常出口注意足元街並")
+
+
+if __name__ == "__main__":
+    import sys
+
+    build_masters(Path(sys.argv[1]), JAPANESE)

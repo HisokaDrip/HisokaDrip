@@ -1,0 +1,62 @@
+name: change the look
+
+# The page has more than one look, and each one is kept in its own branch.
+# To change it: open Actions, "change the look", "Run workflow", and pick one.
+# Nothing gets lost: the look you leave is saved first.
+on:
+  workflow_dispatch:
+    inputs:
+      look:
+        description: Which look should the page have?
+        type: choice
+        options: [desert, night]
+  push:
+    branches: ["look/*"]
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: profile
+
+jobs:
+  change:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      WANT: ${{ inputs.look || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Save this look, bring the other one back
+        run: |
+          set -euo pipefail
+          want="${WANT#look/}"
+          now="$(cat tools/LOOK 2>/dev/null || echo desert)"
+          case "$want" in desert|night) ;; *) echo "There is no look called $want."; exit 1 ;; esac
+          if [ "$want" = "$now" ]; then echo "The page already looks like that."; exit 0; fi
+          git config user.name "HisokaDrip"
+          git config user.email "77979741+HisokaDrip@users.noreply.github.com"
+          page="README.md assets demos engine tools .gitignore"
+
+          # copy <from> <to> <message>: put the page of one branch on another
+          copy() {
+            git checkout --quiet -B "$2" "origin/$2"
+            git rm -rq --ignore-unmatch $page
+            git checkout --quiet "$1" -- $page
+            git diff --cached --quiet || git commit --quiet -m "$3"
+            git push --quiet origin "$2"
+          }
+
+          copy origin/main "$now" "keep the $now look"
+          git push --quiet --force origin "refs/remotes/origin/live:refs/heads/$now-live"
+          copy "origin/$want" main "change the look to $want"
+          git push --quiet --force origin "refs/remotes/origin/$want-live:refs/heads/live"
+          git push --quiet origin --delete "look/$want" 2>/dev/null || true
+          gh workflow run profile.yml --ref main
+          echo "The page has the $want look now. Fresh numbers follow in a few minutes."
