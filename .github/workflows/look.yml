@@ -18,7 +18,7 @@ permissions:
   actions: write
 
 concurrency:
-  group: profile
+  group: look
 
 jobs:
   change:
