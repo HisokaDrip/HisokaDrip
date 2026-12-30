@@ -67,7 +67,7 @@ def sat(doc: Doc) -> list[str]:
     b.append(f'<g clip-path="url(#{cid})"><path d="{pts}L{f(X(n))},{bot}L{rx},{bot}Z" fill="{p["hud"]}" opacity="0.14"/>'
              f'<path d="{pts}" fill="none" stroke="{p["hud"]}" stroke-width="1.3" stroke-linejoin="round"/></g>')
     ts = [t0 + k * dt for k in range(n)]
-    b.append(strip(doc, rx, 60, [str(k + 1) for k in range(n)], ts, T, "title", 700, 25, p["text"], 74))
+    b.append(strip(doc, rx, 60, [str(k + 1) for k in range(n)], ts, T, "display", 400, 25, p["text"], 74))
     b.append(doc.text(rx + 70, 48, "wrong turns,", "sans", 400, 12.5, p["dim"]))
     b.append(doc.text(rx + 70, 63, "never repeated", "sans", 400, 12.5, p["dim"]))
     b.append(doc.text(rx, 157, "depth of each guess", "mono", 400, 9.5, p["muted"]))

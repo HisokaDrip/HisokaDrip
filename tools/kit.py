@@ -10,33 +10,31 @@ ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets"
 RENDER_LIVE = ROOT / "build"  # today's pictures of the year, before the words go on
 
-NIGHT = {
-    "mode": "dark", "panel": "#0a0f17", "inset": "#070b11", "line": "#1d2938", "line2": "#34475d",
-    "text": "#edf3f7", "dim": "#b4c2ce", "muted": "#8093a6", "hud": "#ffb35c", "rust": "#ff5b4b",
-    "teal": "#62d8dc", "violet": "#a4aef5", "ghost": "#121b28",
+DUSK = {
+    "mode": "dark", "panel": "#0f0c0d", "inset": "#090708", "line": "#2d2521", "line2": "#4a3b33",
+    "text": "#f5ead7", "dim": "#c4b49e", "muted": "#93826f", "hud": "#f4a751", "rust": "#ee6c35",
+    "teal": "#7ed0c4", "violet": "#ab92da", "ghost": "#1c1614",
 }
 DAY = {
-    "mode": "light", "panel": "#f5f8fa", "inset": "#e8eef3", "line": "#d2dde6", "line2": "#a3b5c4",
-    "text": "#111a24", "dim": "#374656", "muted": "#5b6d7e", "hud": "#a84c08", "rust": "#c22e1f",
-    "teal": "#0a6f78", "violet": "#4b55b4", "ghost": "#dde6ed",
+    "mode": "light", "panel": "#fcf7ee", "inset": "#f4ebdb", "line": "#e6d9c3", "line2": "#c9b391",
+    "text": "#231913", "dim": "#554437", "muted": "#7a6552", "hud": "#a04c14", "rust": "#c24d1a",
+    "teal": "#1b726a", "violet": "#6a4ea4", "ghost": "#ebdfca",
 }
-THEMES = (NIGHT, DAY)
+THEMES = (DUSK, DAY)
 
 STACK = {
-    "title": "'sg-title','Saira Semi Condensed','Segoe UI',Arial,sans-serif",
-    "mincho": "'sg-mincho','Shippori Mincho B1','Yu Mincho',serif",
-    "gothic": "'sg-gothic','Zen Kaku Gothic New','Yu Gothic',sans-serif",
-    "dot": "'sg-dot',DotGothic16,monospace",
-    "noise": "'sg-noise','RocknRoll One','Yu Gothic',sans-serif",
+    "display": "'sg-display',Michroma,'Segoe UI',Arial,sans-serif",
+    "wide": "'sg-wide',Syncopate,'Segoe UI',Arial,sans-serif",
+    "grotesk": "'sg-grotesk','Space Grotesk','Segoe UI',Arial,sans-serif",
     "sans": "'sg-sans',Inter,'Segoe UI',Helvetica,Arial,sans-serif",
     "mono": "'sg-mono','JetBrains Mono',Consolas,monospace",
 }
 
 LANG_COLORS = {
-    "Python": ("#ffb35c", "#b05a10"), "C#": ("#62d8dc", "#0a6f78"), "Go": ("#86b4ff", "#2f5fa8"),
-    "TypeScript": ("#a4aef5", "#4b55b4"), "JavaScript": ("#f3dc7c", "#86690a"), "Kotlin": ("#ff8fb0", "#b03a62"),
-    "HTML": ("#d9c6a8", "#806646"), "Rust": ("#ff7a5c", "#b03e22"), "C": ("#a9b6c6", "#5a6a7c"),
-    "Jupyter": ("#f29a5e", "#a8571a"), "other": ("#53657a", "#a9b8c5"),
+    "Python": ("#f4a751", "#bf5817"), "C#": ("#7ed0c4", "#1b726a"), "Go": ("#8fb0ec", "#36589f"),
+    "TypeScript": ("#b8a0ea", "#6a4ea4"), "JavaScript": ("#ead67e", "#8a6c0c"), "Kotlin": ("#ef95b7", "#ad4373"),
+    "HTML": ("#dcc8a7", "#85694a"), "Rust": ("#dc8f63", "#9c5029"), "C": ("#aea7bf", "#635d76"),
+    "Jupyter": ("#e78a50", "#ae5c1c"), "other": ("#6e635c", "#b3a490"),
 }
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
@@ -108,36 +106,34 @@ def data_uri(path: Path) -> str:
     return f"data:{mime};base64," + base64.b64encode(path.read_bytes()).decode()
 
 
-def wrap(doc: "Doc", text: str, fam: str, wt: int, size: float, width: float, lines: int = 9) -> list[str]:
-    """Break a text into lines of about the same length, in as few lines as fit."""
-    words = text.split()
-
-    def fill(limit: float) -> list[str]:
-        out, line = [], ""
-        for w in words:
-            t = f"{line} {w}".strip()
-            if line and doc.tw(t, fam, wt, size) > limit:
-                out.append(line)
-                line = w
-            else:
-                line = t
-        return out + [line]
-
-    best = fill(width)
-    if len(best) > lines:  # too long: cut it, rather than draw over something
-        last = " ".join(best[lines - 1:])
-        while doc.tw(last + "…", fam, wt, size) > width and " " in last:
-            last = last.rsplit(" ", 1)[0]
-        return best[:lines - 1] + [last.rstrip(" ,;:-—") + "…"]
-    lo, hi = max(doc.tw(w, fam, wt, size) for w in words), width
-    for _ in range(18):  # the narrowest column that still needs no extra line
-        mid = (lo + hi) / 2
-        got = fill(mid)
-        if len(got) == len(best):
-            hi, best = mid, got
+def wrap(doc: Doc, text: str, fam, wt, size, maxw, max_lines=9) -> list[str]:
+    lines, cur = [], ""
+    for w_ in " ".join(text.split()).split(" "):
+        trial = w_ if not cur else f"{cur} {w_}"
+        if doc.tw(trial, fam, wt, size) <= maxw:
+            cur = trial
         else:
-            lo = mid
-    return best
+            if cur:
+                lines.append(cur)
+            cur = w_
+    if cur:
+        lines.append(cur)
+    # share the last two lines more evenly, so no word is left alone
+    if 2 <= len(lines) <= max_lines and doc.tw(lines[-1], fam, wt, size) < maxw * 0.45:
+        ws, best = (lines[-2] + " " + lines[-1]).split(" "), None
+        for k in range(1, len(ws)):
+            a, b = " ".join(ws[:k]), " ".join(ws[k:])
+            wa, wb = doc.tw(a, fam, wt, size), doc.tw(b, fam, wt, size)
+            if max(wa, wb) <= maxw and (best is None or abs(wa - wb) < best[0]):
+                best = (abs(wa - wb), a, b)
+        if best:
+            lines[-2:] = [best[1], best[2]]
+    if len(lines) > max_lines:
+        last = " ".join(lines[max_lines - 1:])
+        while doc.tw(last + "…", fam, wt, size) > maxw and " " in last:
+            last = last.rsplit(" ", 1)[0]
+        lines = lines[: max_lines - 1] + [last.rstrip(" ,;:-—") + "…"]
+    return lines
 
 
 # ---- animation. The plain attribute is always the finished picture, so a viewer without animation still sees it whole.
@@ -195,63 +191,3 @@ def strip(doc: Doc, x, y, items, ts, dur, fam, wt, size, fill, w, anchor="start"
 def blink_dot(x, y, r, col, dur=1.6) -> str:
     return (f'<circle cx="{f(x)}" cy="{f(y)}" r="{f(r)}" fill="{col}">'
             f'<animate attributeName="opacity" values="1;0.25;1" dur="{dur:g}s" repeatCount="indefinite"/></circle>')
-
-
-# ---- a timeline in CSS. Without animation every element rests in its base state, which is the finished picture.
-
-class Reel:
-    def __init__(self, doc: "Doc", seconds: float):
-        self.doc, self.T, self.n = doc, seconds, 0
-
-    def _pc(self, t: float) -> str:
-        return f"{100 * min(max(t, 0), self.T) / self.T:.3f}".rstrip("0").rstrip(".") + "%"
-
-    def _put(self, keys, timing: str, base: str) -> str:
-        """timing: any CSS timing, or "film12" / "film24": the movement is cut into that many pictures a second, all on the same beat."""
-        self.n += 1
-        name = f"k{self.n}"
-        if timing.startswith("film"):
-            fps = int(timing[4:])
-            keys = [(round(t * fps) / fps, v) for t, v in keys]
-            body = "".join(f"{self._pc(t)}{{{v}" + (f";animation-timing-function:steps({max(1, round((u - t) * fps))})" if v != w else "") + "}" for (t, v), (u, w) in zip(keys, keys[1:] + keys[-1:]))
-            timing = "step-end"
-        else:
-            body = "".join(f"{self._pc(t)}{{{v}}}" for t, v in keys)
-        self.doc.css += f"@keyframes {name}{{{body}}}.{name}{{{base}animation:{name} {self.T:g}s {timing} infinite}}"
-        return name
-
-    def seen(self, spans, rest=False) -> str:
-        """Visible only during the given (start, end) spans. rest: also visible when nothing moves."""
-        keys, spans = [], sorted(spans)
-        keys.append((0, "visibility:visible" if spans and spans[0][0] <= 0 else "visibility:hidden"))
-        for a, b in spans:
-            if a > 0:
-                keys.append((a, "visibility:visible"))
-            if b < self.T:
-                keys.append((b, "visibility:hidden"))
-        return self._put(keys, "step-end", "" if rest else "visibility:hidden;")
-
-    def never(self) -> str:
-        """Only there when nothing moves."""
-        return self._put([(0, "visibility:hidden"), (self.T, "visibility:hidden")], "step-end", "")
-
-    def fade(self, pts, rest=None, ease="linear") -> str:
-        """Opacity through (time, value) points."""
-        return self._put([(t, f"opacity:{v:g}") for t, v in pts], ease, "" if rest is None else f"opacity:{rest:g};")
-
-    def move(self, pts, ease="linear", unit="px", base="") -> str:
-        return self._put([(t, f"transform:translate({x:.2f}{unit},{y:.2f}{unit})") for t, x, y in pts], ease, base)
-
-    def dash(self, pts, ease="linear") -> str:
-        return self._put([(t, f"stroke-dashoffset:{v:.1f}") for t, v in pts], ease, "")
-
-    def sway(self, ax: float, ay=0.0, fps=12, phase=0.0) -> str:
-        """A slow drift there and back, moved in small steps like a camera stand."""
-        import math
-
-        n = 16
-        pts = [(self.T * i / n, ax * math.sin(2 * math.pi * (i / n + phase)), ay * math.sin(2 * math.pi * (i / n + phase))) for i in range(n + 1)]
-        return self.move(pts, f"steps({max(1, round(self.T / n * fps))})")
-
-
-CALM = ".still{display:none}@media (prefers-reduced-motion:reduce){*{animation:none!important}.film{display:none}.still{display:inline}}"
