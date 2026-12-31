@@ -52,9 +52,11 @@ I have shipped six apps, and I rebuild hard things from scratch to learn how the
 </p>
 
 <details>
-<summary><b>35 more projects</b></summary>
+<summary><b>37 more projects</b></summary>
 <br>
 
+- **[CVE-2026-159771](https://github.com/HisokaDrip/CVE-2026-159771)** · Code · Broken access control in APIExperts Square for WooCommerce before 4.8.0. Write-up, cause and fix.
+- **[sedge](https://github.com/HisokaDrip/sedge)** · Python · Offline board for tracking code-debt comments with git blame, exports, and CI baselines
 - **[csp-policy-workbench](https://github.com/HisokaDrip/csp-policy-workbench)** · Python · Offline Content-Security-Policy workbench with a local web UI and CLI
 - **[tincture](https://github.com/HisokaDrip/tincture)** · Python · Offline OKLCH palette workbench with WCAG and APCA contrast, color vision simulation, auto-fixes, and design token exports
 - **[takt](https://github.com/HisokaDrip/takt)** · Go · Offline cron and recurring-schedule conflict workbench in zero-dependency Go: DST audit, maintenance-window checks, timeline UI, and schedule diff
@@ -162,11 +164,11 @@ I go where the problem is, build the fix, and stay until it works. I freelance w
 #### The last 12 months
 
 <!-- numbers -->
-As of 30 December 2026: 727 contributions, 64 public repos, 6 apps. Longest run of days in a row: 32. Busiest day: 3 November 2026, with 54.
+As of 31 December 2026: 742 contributions, 66 public repos, 6 apps. Longest run of days in a row: 32. Busiest day: 3 November 2026, with 54.
 
-By month: April 2026 5, May 2026 1, July 2026 2, October 2026 127, November 2026 341, December 2026 251.
+By month: April 2026 5, May 2026 1, July 2026 2, October 2026 127, November 2026 341, December 2026 266.
 
-Languages: Python 37%, JavaScript 17%, C# 15%, Go 8%, Rust 8%, TypeScript 4%, other 11%.
+Languages: Python 35%, JavaScript 18%, C# 15%, Go 8%, Rust 8%, TypeScript 4%, other 12%.
 <!-- /numbers -->
 
 </details>
